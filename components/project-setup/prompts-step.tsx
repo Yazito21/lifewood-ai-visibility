@@ -44,7 +44,7 @@ export function PromptsStep({ draft, update, onPending }: EntryStepProps) {
     update((current) => ({ ...current, prompts: current.prompts.map((item) => item.id === id ? { ...item, ...patch } : item) }));
   }
 
-  return <StepCard title="Tracking prompts" description="The questions asked to the AI answer engines to see whether your brand shows up. Add at least 5 for each category, up to 50 in total.">
+  return <StepCard title="Tracking prompts" description="The questions asked to the AI answer engines to see whether the company shows up. Add at least 5 for each category, up to 50 in total.">
     <div className="flex flex-wrap items-center gap-2">
       {counts.map((item) => {
         const done = item.count >= MIN_PROMPTS_PER_CATEGORY;

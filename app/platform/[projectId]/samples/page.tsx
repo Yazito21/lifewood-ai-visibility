@@ -143,7 +143,7 @@ export default function SamplesPage() {
     if (!payload) return;
     const wb = XLSX.utils.book_new();
     const summary = [{
-      Run: runNumber, Brand: payload.project?.brand_name ?? "",
+      Run: runNumber, Company: payload.project?.brand_name ?? "",
       Engines: selectedEngines.join(", "), Prompts: payload.summary.total_prompts,
       Completed: payload.summary.completed, Failed: payload.summary.failed,
       "Entity Analysis Failures": payload.summary.analysis_failures,
@@ -155,13 +155,13 @@ export default function SamplesPage() {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), "Summary");
     const rows = payload.results.map((r) => ({
       Prompt_No: r.prompt_number, Prompt_ID: r.prompt_id, Prompt: r.prompt, Category: r.category, Language: r.language,
-      Engine: r.provider, Status: r.status, "Brand Mentioned": r.brand_mentioned ? "Yes" : "No",
+      Engine: r.provider, Status: r.status, "Company Mentioned": r.brand_mentioned ? "Yes" : "No",
       "Response Text (Full)": r.response_text ?? "", "Raw API Response JSON": r.raw_response ? JSON.stringify(r.raw_response) : "",
       "Error": r.error_message ?? "", Model: r.model ?? "",
       "Token Usage": r.usage ? JSON.stringify(r.usage) : "",
       "Pages Cited (URL)": r.citations.map((c) => c.url).join("\n"),
       "Pages Cited (Title + URL)": r.citations.map((c) => (c.page_name ? c.page_name + " | " : "") + c.url).join("\n"),
-      "Brand Page URLs": r.citations.filter((c) => c.is_brand_related).map((c) => c.url).join("\n"),
+      "Company Page URLs": r.citations.filter((c) => c.is_brand_related).map((c) => c.url).join("\n"),
       "Competitor Domains": r.competitor_hosts.join(", "),
       "Entity Extraction Status": r.response_analysis?.status ?? "not_run",
       "Extracted Entities": (r.response_analysis?.entities ?? []).map((entity) => entity.name).join("\n"),
@@ -173,7 +173,7 @@ export default function SamplesPage() {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(payload.citations.map((c) => ({
       Engine: c.provider, Category: c.category, Prompt: c.prompt, URL: c.url, "Page Title": c.page_name,
       Domain: c.domain ?? "", "Citation Source": c.citation_source ?? "",
-      "Brand / Site": c.brand_name, "Tracked Brand Page": c.is_brand_related ? "Yes" : "No",
+      "Company / Site": c.brand_name, "Company Page": c.is_brand_related ? "Yes" : "No",
     }))), "Pages by Prompt");
     const pageFrequency = new Map<string, { url: string; title: string; domain: string; frequency: number; prompts: Set<string>; engines: Set<string>; brandRelated: boolean }>();
     for (const c of payload.citations) {
@@ -185,7 +185,7 @@ export default function SamplesPage() {
     }
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([...pageFrequency.values()].sort((a,b)=>b.frequency-a.frequency).map((p) => ({
       Frequency: p.frequency, "Distinct Prompts": p.prompts.size, "Page Title": p.title, Domain: p.domain, URL: p.url,
-      Engines: [...p.engines].join(", "), "Tracked Brand Page": p.brandRelated ? "Yes" : "No",
+      Engines: [...p.engines].join(", "), "Company Page": p.brandRelated ? "Yes" : "No",
     }))), "Page Frequency");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(payload.competitors.map(cleanCompetitor)), "Configured competitors");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(payload.results.flatMap((r) =>
@@ -297,19 +297,19 @@ export default function SamplesPage() {
             <div className="ops-kpi"><div className="ops-kpi-label">Failed</div><div className="ops-kpi-value">{payload.summary.failed}</div><div className="ops-kpi-meta">Failed prompt requests</div></div>
           </div>
           <div className="ops-card overflow-hidden sample-table-card">
-            <div className="p-5"><h3 className="font-semibold">Prompt-level results</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Responses and brand mentions for this temporary run.</p>
+            <div className="p-5"><h3 className="font-semibold">Prompt-level results</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Responses and company mentions for this temporary run.</p>
               <div className="sample-table-tools mt-4">
                 <label className="sample-search"><Search size={16} aria-hidden="true"/><input value={resultSearch} onChange={(e) => { setResultSearch(e.target.value); setResultsExpanded(false); }} placeholder="Search results…" aria-label="Search prompt-level results"/></label>
                 <span className="text-xs text-[var(--muted-foreground)]">Showing {visibleResults.length} of {filteredResults.length} matching rows</span>
               </div>
             </div>
-            <div className="sample-table-wrap overflow-x-auto"><table className="platform-table sample-data-table min-w-[850px]"><thead><tr><th>Prompt</th><th>Category</th><th>Engine</th><th>Status</th><th>Brand mentioned</th><th>Brand pages cited</th></tr></thead><tbody>
+            <div className="sample-table-wrap overflow-x-auto"><table className="platform-table sample-data-table min-w-[850px]"><thead><tr><th>Prompt</th><th>Category</th><th>Engine</th><th>Status</th><th>Company mentioned</th><th>Company pages cited</th></tr></thead><tbody>
               {visibleResults.map((r, i) => <tr key={r.prompt_id + r.provider + i}><td className="max-w-[420px]"><div className="text-xs font-bold text-[var(--muted-foreground)]">#{r.prompt_number}</div><div className="mt-1 whitespace-normal">{r.prompt}</div>{r.response_text && <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-[var(--primary)]">View full response</summary><p className="mt-2 max-w-2xl whitespace-pre-wrap text-xs leading-5">{r.response_text}</p></details>}{r.response_analysis && <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-[var(--primary)]">Inspect extraction ({r.response_analysis.entities.length} entities · {r.response_analysis.status})</summary><div className="mt-2 space-y-2 text-xs"><p><strong>Extraction status:</strong> {r.response_analysis.status}{r.response_analysis.extraction_model ? " · " + r.response_analysis.extraction_model : ""}</p>{r.response_analysis.error && <p className="text-red-700"><strong>Extraction error:</strong> {r.response_analysis.error}</p>}{r.response_analysis.entities.length > 0 ? <ul className="list-disc space-y-1 pl-4">{r.response_analysis.entities.map((entity, entityIndex) => <li key={entity.name + entityIndex}><strong>{entity.name}</strong> ({entity.entity_type}){entity.aliases.length ? " · aliases: " + entity.aliases.join(", ") : ""}<div className="mt-0.5 whitespace-normal text-[var(--muted-foreground)]">Evidence: “{entity.evidence}”</div></li>)}</ul> : <p>No named entities were extracted from this response.</p>}<p><strong>Research sources:</strong> {r.response_analysis.research_sources?.length ?? 0} · <strong>Inline URLs (not counted as citations):</strong> {r.response_analysis.mentioned_urls?.length ?? 0}</p>{(r.response_analysis.research_sources?.length ?? 0) > 0 && <ul className="list-disc space-y-1 pl-4">{r.response_analysis.research_sources?.map((source, sourceIndex) => <li key={source.url + sourceIndex}><a href={source.url} target="_blank" rel="noreferrer" className="break-all text-[var(--primary)] hover:underline">{source.title || source.url}</a></li>)}</ul>}</div></details>}{r.error_message && <p className="mt-1 text-xs text-red-700">{r.error_message}</p>}</td><td>{r.category}</td><td>{r.provider}</td><td><span className={"ops-status " + (r.status === "completed" ? "text-[var(--primary)]" : "text-red-700")}>{r.status}</span></td><td>{r.status === "completed" ? (r.brand_mentioned ? "Yes" : "No") : "N/A"}</td><td>{r.citations.filter((c) => c.is_brand_related).length}</td></tr>)}
             </tbody></table></div>
             {filteredResults.length > 10 && <div className="sample-table-footer"><button type="button" onClick={() => setResultsExpanded((value) => !value)} className="ops-filter-btn">{resultsExpanded ? "Show first 10" : "Show all " + filteredResults.length + " rows"}</button></div>}
           </div>
           <div className="ops-card overflow-hidden sample-table-card">
-            <div className="p-5"><h3 className="font-semibold">All pages cited</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Every distinct source page identified in the AI response's web-search citations, ranked by frequency across selected prompts. This includes brand and non-brand pages.</p></div>
+            <div className="p-5"><h3 className="font-semibold">All pages cited</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Every distinct source page identified in the AI response's web-search citations, ranked by frequency across selected prompts. This includes company and non-brand pages.</p></div>
             {(() => {
               const pages = new Map<string, { url: string; title: string; domain: string; frequency: number; prompts: Set<string>; brandRelated: boolean }>();
               for (const c of payload.citations) {
@@ -328,7 +328,7 @@ export default function SamplesPage() {
                   <label className="sample-search"><Search size={16} aria-hidden="true"/><input value={pagesSearch} onChange={(e) => { setPagesSearch(e.target.value); setPagesExpanded(false); }} placeholder="Search cited pages…" aria-label="Search cited pages"/></label>
                   <span className="text-xs text-[var(--muted-foreground)]">Showing {visiblePages.length} of {filteredPages.length} matching rows</span>
                 </div>
-                <div className="sample-table-wrap overflow-x-auto"><table className="platform-table sample-data-table min-w-[850px]"><thead><tr><th>Frequency</th><th>Page title</th><th>Domain</th><th>URL</th><th>Prompts</th><th>Brand page</th></tr></thead><tbody>
+                <div className="sample-table-wrap overflow-x-auto"><table className="platform-table sample-data-table min-w-[850px]"><thead><tr><th>Frequency</th><th>Page title</th><th>Domain</th><th>URL</th><th>Prompts</th><th>Company page</th></tr></thead><tbody>
                 {visiblePages.map((p) => <tr key={p.url}><td><span className="font-semibold">{p.frequency}</span></td><td className="max-w-[260px] whitespace-normal">{p.title || "Untitled page"}</td><td>{p.domain}</td><td className="max-w-[360px]"><a className="inline-flex items-center gap-1 break-all font-semibold text-[var(--primary)] hover:underline" href={p.url} target="_blank" rel="noreferrer">{p.url}<ExternalLink size={12}/></a></td><td>{p.prompts.size}</td><td>{p.brandRelated ? "Yes" : "No"}</td></tr>)}
                 {!filteredPages.length && <tr><td colSpan={6} className="py-8 text-center text-sm text-[var(--muted-foreground)]">No source pages were returned. The run may have had no usable web-search citations, or the API response may not include source metadata.</td></tr>}
               </tbody></table></div>
@@ -337,13 +337,13 @@ export default function SamplesPage() {
             })()}
           </div>
           <div className="ops-card overflow-hidden sample-table-card">
-            <div className="p-5"><h3 className="font-semibold">Non-brand citation domains</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Non-brand domains found in annotated citation URLs. These are observations, not a verified direct-competitor list.</p>
+            <div className="p-5"><h3 className="font-semibold">Non-company citation domains</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Non-company domains found in annotated citation URLs. These are observations, not a verified direct-competitor list.</p>
               <div className="sample-table-tools mt-4">
-                <label className="sample-search"><Search size={16} aria-hidden="true"/><input value={competitorsSearch} onChange={(e) => { setCompetitorsSearch(e.target.value); setCompetitorsExpanded(false); }} placeholder="Search configured brands or websites…" aria-label="Search competitor domains"/></label>
+                <label className="sample-search"><Search size={16} aria-hidden="true"/><input value={competitorsSearch} onChange={(e) => { setCompetitorsSearch(e.target.value); setCompetitorsExpanded(false); }} placeholder="Search configured companies or websites…" aria-label="Search competitor domains"/></label>
                 <span className="text-xs text-[var(--muted-foreground)]">Showing {visibleCompetitors.length} of {filteredCompetitors.length} matching rows</span>
               </div>
             </div>
-            <div className="sample-table-wrap overflow-x-auto"><table className="platform-table sample-data-table min-w-[500px]"><thead><tr><th>Configured brand / website</th><th>Sample responses mentioning brand</th></tr></thead><tbody>
+            <div className="sample-table-wrap overflow-x-auto"><table className="platform-table sample-data-table min-w-[500px]"><thead><tr><th>Configured company / website</th><th>Sample responses mentioning company</th></tr></thead><tbody>
               {visibleCompetitors.map((c) => <tr key={c.domain}><td>{c.domain}</td><td>{c.mentions}</td></tr>)}
               {!filteredCompetitors.length && <tr><td colSpan={2} className="py-8 text-center text-sm text-[var(--muted-foreground)]">No configured competitors were mentioned in the selected sample responses.</td></tr>}
             </tbody></table></div>

@@ -15,7 +15,7 @@ function clean(text: string) {
 }
 
 /**
- * Readable text from a homepage for brand analysis.
+ * Readable text from a homepage for company analysis.
  * The title and meta description lead, then the visible body text, trimmed to the character budget.
  * Returns null when the page has too little text to be useful (for example a JavaScript-only shell).
  */

@@ -47,7 +47,7 @@ test("leaderboard workbook lists every entry with rank change", async () => {
   const { buffer } = await buildLeaderboardReport({ ...ctx, categoryLabel: "All categories", engineLabels: ["ChatGPT"], totalEngines: 5, previousRange: { start: "2026-10-26", end: "2026-10-27" }, rows });
   const zip = await JSZip.loadAsync(buffer);
   const strings = await zip.file("xl/sharedStrings.xml")!.async("string");
-  ok(strings.includes("Brand 3") && strings.includes("(your brand)") && strings.includes("New"));
+  ok(strings.includes("Brand 3") && strings.includes("(the company)") && strings.includes("New"));
 });
 
 test("dashboard cards compare the latest day with the first day of the period", async () => {

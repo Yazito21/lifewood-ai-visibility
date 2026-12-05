@@ -18,7 +18,7 @@ function registrableLabel(domain: string): string {
   return usesSecondLevel ? labels[labels.length - 3] : secondLast;
 }
 
-/** Brand name, aliases and the registrable label of each domain, normalised. */
+/** Company name, aliases and the registrable label of each domain, normalised. */
 function brandNeedles(brandTerms: string[]): string[] {
   const needles = brandTerms.flatMap((term) => {
     const trimmed = term.trim();
@@ -50,8 +50,8 @@ export function sanitizeExclude(value: unknown): string[] {
 }
 
 /**
- * Keeps new, distinct suggestions. Discovery prompts that name the brand are dropped
- * because they would mention the brand almost every time and inflate the visibility score.
+ * Keeps new, distinct suggestions. Discovery prompts that name the company are dropped
+ * because they would mention the company almost every time and inflate the visibility score.
  */
 export function filterSuggestions(
   candidates: string[],

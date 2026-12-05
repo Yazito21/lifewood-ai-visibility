@@ -66,27 +66,27 @@ export default function AnalyticsPage(){
       : <>
           <section className="mt-8">
             <h3 className="text-xl font-semibold tracking-tight">Mean Visibility</h3>
-            <p className="mt-1 text-sm text-[var(--muted-foreground)]">How often your brand shows up in AI answers, averaged over the categories and engines you picked above. The score says how visible you are, and the rank says how you compare with competitors.</p>
+            <p className="mt-1 text-sm text-[var(--muted-foreground)]">How often the company shows up in AI answers, averaged over the categories and engines you picked above. The score says how visible you are, and the rank says how you compare with competitors.</p>
             <div className="mt-4 grid gap-5 md:grid-cols-2">
-              <MetricChart data={aggregate("visibility_score")} title="Mean Visibility Score" description="The average share of AI answers that mention your brand each day. Higher is better, so a line moving up is good news. Hover over a dot for the exact value." format="percent" dateRange={chartDateRange}/>
-              <MetricChart data={aggregate("visibility_rank")} title="Mean Visibility Rank" description="The average place your brand takes against competitors each day. Rank 1 is the best and sits at the top, so a line moving up means you are climbing." invert valueDecimals={1} dateRange={chartDateRange}/>
+              <MetricChart data={aggregate("visibility_score")} title="Mean Visibility Score" description="The average share of AI answers that mention the company each day. Higher is better, so a line moving up is good news. Hover over a dot for the exact value." format="percent" dateRange={chartDateRange}/>
+              <MetricChart data={aggregate("visibility_rank")} title="Mean Visibility Rank" description="The average place the company takes against competitors each day. Rank 1 is the best and sits at the top, so a line moving up means you are climbing." invert valueDecimals={1} dateRange={chartDateRange}/>
             </div>
           </section>
 
           <section className="mt-8">
             <h3 className="text-xl font-semibold tracking-tight">Mean Share of Voice</h3>
-            <p className="mt-1 text-sm text-[var(--muted-foreground)]">How much of the conversation your brand owns compared with every brand mentioned, averaged over the categories and engines you picked above.</p>
+            <p className="mt-1 text-sm text-[var(--muted-foreground)]">How much of the conversation the company owns compared with every company mentioned, averaged over the categories and engines you picked above.</p>
             <div className="mt-4 grid gap-5 md:grid-cols-2">
-              <MetricChart data={aggregate("share_of_voice_score")} title="Mean Share of Voice" description="Your slice of all brand mentions in AI answers each day. Higher means you take up more of the conversation. Hover over a dot for the exact value." format="percent" dateRange={chartDateRange}/>
+              <MetricChart data={aggregate("share_of_voice_score")} title="Mean Share of Voice" description="Your slice of all company mentions in AI answers each day. Higher means you take up more of the conversation. Hover over a dot for the exact value." format="percent" dateRange={chartDateRange}/>
               <MetricChart data={aggregate("share_of_voice_rank")} title="Mean Share of Voice Rank" description="Where your share of voice places against competitors each day. Rank 1 is the best and sits at the top, so a line moving up is an improvement." invert valueDecimals={1} dateRange={chartDateRange}/>
             </div>
           </section>
 
           <section className="mt-8">
             <h3 className="text-xl font-semibold tracking-tight">Mean Average</h3>
-            <p className="mt-1 text-sm text-[var(--muted-foreground)]">How early your brand appears inside AI answers, averaged over the categories and engines you picked above. Being mentioned near the start of an answer is better than near the end.</p>
+            <p className="mt-1 text-sm text-[var(--muted-foreground)]">How early the company appears inside AI answers, averaged over the categories and engines you picked above. Being mentioned near the start of an answer is better than near the end.</p>
             <div className="mt-4 grid gap-5 md:grid-cols-2">
-              <MetricChart data={aggregate("average_position")} title="Mean Average Position" description="The average spot your brand holds in the list of brands an answer mentions. Position 1 means first, so lower is better and a line moving up is good." invert valueDecimals={1} dateRange={chartDateRange}/>
+              <MetricChart data={aggregate("average_position")} title="Mean Average Position" description="The average spot the company holds in the list of companies an answer mentions. Position 1 means first, so lower is better and a line moving up is good." invert valueDecimals={1} dateRange={chartDateRange}/>
               <MetricChart data={aggregate("average_position_rank")} title="Mean Average Position Rank" description="How your average position compares with competitors each day. Rank 1 is the best and sits at the top, so a line moving up means you are doing better." invert valueDecimals={1} dateRange={chartDateRange}/>
             </div>
           </section>
@@ -96,7 +96,7 @@ export default function AnalyticsPage(){
     <section className="mt-8 platform-card overflow-hidden">
       <div className="platform-card-header">
         <h3 className="text-lg font-semibold">Visibility Analytics</h3>
-        <p className="mt-1 text-sm text-[var(--muted-foreground)]">A side by side look at how visible your brand is on each answer engine you selected. Each card shows the newest overall score for that engine and the date it was recorded.</p>
+        <p className="mt-1 text-sm text-[var(--muted-foreground)]">A side by side look at how visible the company is on each answer engine you selected. Each card shows the newest overall score for that engine and the date it was recorded.</p>
       </div>
       <div className="p-5">
         <h3 className="text-sm font-semibold">Latest values by engine</h3>

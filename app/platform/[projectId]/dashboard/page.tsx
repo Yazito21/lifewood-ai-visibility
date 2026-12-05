@@ -311,7 +311,7 @@ export default function DashboardPage() {
         <section>
           <p className="page-eyebrow">Project Overview</p>
           <h2 className="page-title mt-1">Dashboard</h2>
-          <p className="page-description mt-2">This is your home base for seeing how often AI answer engines mention your brand. Use the period buttons to choose how far back to look, then scan the cards for each category's latest rank and score. Scroll down for daily trend charts and the most cited pages. Use Run Tracking to collect fresh results, Export Raw Data to download the answers, and Refresh to reload the numbers.</p>
+          <p className="page-description mt-2">This is your home base for seeing how often AI answer engines mention the company. Use the period buttons to choose how far back to look, then scan the cards for each category's latest rank and score. Scroll down for daily trend charts and the most cited pages. Use Run Tracking to collect fresh results, Export Raw Data to download the answers, and Refresh to reload the numbers.</p>
         </section>
 
 
@@ -413,17 +413,17 @@ export default function DashboardPage() {
         <section className="space-y-4">
           <div><p className="page-eyebrow">Performance</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Daily Trends</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">These charts follow each category day by day, with the score on the left and the rank on the right. Hover over a dot to see its exact value. If a date has no dot, nothing was tracked that day.</p></div>
           <div className="space-y-5">
-            {cardCategories.map((category) => <div key={category} className="grid min-w-0 gap-5 xl:grid-cols-2"><MetricChart data={chart(category, "visibility_score")} title={category + " Daily Visibility Score"} description="Shows how often your brand appeared in AI answers for this category. Higher is better. Read it left to right, with the dates along the bottom and the percentage up the side." format="percent" dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /><MetricChart data={chart(category, "visibility_rank")} title={category + " Daily Visibility Rank"} description="Shows where your brand placed against competitors each day. Rank 1 sits at the top and is the best, so a line moving up means you are climbing." invert dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /></div>)}
+            {cardCategories.map((category) => <div key={category} className="grid min-w-0 gap-5 xl:grid-cols-2"><MetricChart data={chart(category, "visibility_score")} title={category + " Daily Visibility Score"} description="Shows how often the company appeared in AI answers for this category. Higher is better. Read it left to right, with the dates along the bottom and the percentage up the side." format="percent" dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /><MetricChart data={chart(category, "visibility_rank")} title={category + " Daily Visibility Rank"} description="Shows where the company placed against competitors each day. Rank 1 sits at the top and is the best, so a line moving up means you are climbing." invert dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /></div>)}
           </div>
         </section>
 
         <section className="space-y-5">
-          <div><p className="page-eyebrow">Citations</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Top Cited Brand Pages</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">These are the pages from your own website that AI engines linked to most often, listed by category for the selected period. Use this to see which of your pages the engines trust and use as sources.</p></div>
+          <div><p className="page-eyebrow">Citations</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Top Cited Company Pages</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">These are the pages from your own website that AI engines linked to most often, listed by category for the selected period. Use this to see which of your pages the engines trust and use as sources.</p></div>
           {cardCategories.filter((category) => category !== "Overall").map((category) => {
             const rows = citationsByCategory[category] ?? [];
             return <div key={category} className="platform-card p-5 sm:p-6">
               <div className="flex items-center gap-2"><span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--soft)] text-[var(--primary)]"><CalendarDays size={16} /></span><h4 className="text-base font-semibold">{category}</h4></div>
-              <div className="mt-4 overflow-x-auto"><table className="platform-table min-w-[760px]"><thead><tr><th>No.</th><th>Page</th><th>Page Name</th><th>Brand Name</th><th>Citation Occurrences<MetricInfo metric="citation_occurrences" /></th></tr></thead><tbody>
+              <div className="mt-4 overflow-x-auto"><table className="platform-table min-w-[760px]"><thead><tr><th>No.</th><th>Page</th><th>Page Name</th><th>Company Name</th><th>Citation Occurrences<MetricInfo metric="citation_occurrences" /></th></tr></thead><tbody>
                 {rows.map((row, index) => <tr key={row.url}><td>{index + 1}</td><td className="max-w-[380px]"><a href={row.url} target="_blank" rel="noreferrer" className="inline-flex max-w-[360px] items-center gap-1 truncate font-semibold text-[var(--green)] hover:underline">{row.url}<ExternalLink size={13} /></a></td><td>{row.page_name || "N/A"}</td><td>{row.brand_name || "N/A"}</td><td className="font-semibold">{row.frequency}</td></tr>)}
                 {!rows.length && <tr><td colSpan={5} className="py-8 text-center text-sm text-[var(--muted-foreground)]">No citations recorded for this category and period.</td></tr>}
               </tbody></table></div>

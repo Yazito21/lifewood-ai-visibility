@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type ReportBrand = { name: string; logoUrl: string | null };
 
-/** One 16:9 report page: client mark and (for other brands) the Lifewood logo in the header, page number in the footer. */
+/** One 16:9 report page: client mark and (for other companies) the Lifewood logo in the header, page number in the footer. */
 export function ReportPage({ number, section, title, brand, children, variant = "content" }: {
   number: number;
   section?: string;
@@ -11,7 +11,7 @@ export function ReportPage({ number, section, title, brand, children, variant = 
   children: ReactNode;
   variant?: "content" | "cover" | "closing";
 }) {
-  // When the audited brand is Lifewood itself, its own logo already sits on the left, so the second one is dropped.
+  // When the audited company is Lifewood itself, its own logo already sits on the left, so the second one is dropped.
   const isLifewood = /lifewood/i.test(brand.name);
   return <section className={`report-page report-page-${variant}`} aria-label={title ?? brand.name}>
     <header className="report-page-header">

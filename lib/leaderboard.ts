@@ -89,7 +89,7 @@ export function aggregateOwnRow(metrics: OwnMetric[], projectName: string, proje
 }
 export function competitorsObservedInPeriod(directCompetitors: DirectCompetitor[], observations: DirectObservation[], ownMetrics: OwnMetric[]) {
   // A competitor enters this period leaderboard only when its observation has
-  // a valid response count and a tracked-brand metric exists for the exact
+  // a valid response count and a tracked-company metric exists for the exact
   // same date and engine. Missing/stale scope rows are not zero-valued entries.
   const ownScopes = new Set(ownMetrics.filter((row) => row.visibility_score !== null && row.run_id).map(scopeKey));
   const eligibleIds = new Set(observations.filter((row) => numberValue(row.response_count) > 0 && ownScopes.has(scopeKey(row))).map((row) => row.brand_id));
@@ -101,7 +101,7 @@ export function rankBrands(rows: BrandMetric[]): RankedBrandMetric[] {
     .map((row, index) => ({ ...row, rank: index + 1 }));
 }
 
-/** Ranked rows for one period: the tracked brand plus competitors observed in that period. */
+/** Ranked rows for one period: the tracked company plus competitors observed in that period. */
 export function rankPeriod(registry: DirectCompetitor[], scope: PeriodScope, brandName: string, brandWebsite: string | null) {
   const active = competitorsObservedInPeriod(registry, scope.observations, scope.own);
   const rows = rankBrands([aggregateOwnRow(scope.own, brandName, brandWebsite), ...aggregateCompetitorRows(active, scope.observations, scope.own)]);
@@ -110,7 +110,7 @@ export function rankPeriod(registry: DirectCompetitor[], scope: PeriodScope, bra
 
 /**
  * The ranking a period is compared against. With no tracked result in that period there is nothing to
- * compare with, so it is empty: otherwise the tracked brand would appear to have risen from zero.
+ * compare with, so it is empty: otherwise the tracked company would appear to have risen from zero.
  */
 export function comparisonRows(registry: DirectCompetitor[], scope: PeriodScope, brandName: string, brandWebsite: string | null) {
   if (!scope.own.some((row) => row.visibility_score !== null && row.run_id)) return [];
@@ -118,7 +118,7 @@ export function comparisonRows(registry: DirectCompetitor[], scope: PeriodScope,
 }
 
 /**
- * Active competitors registered for the category ("Overall" = every category), excluding the tracked brand
+ * Active competitors registered for the category ("Overall" = every category), excluding the tracked company
  * (matched by domain or name).
  */
 export async function loadCompetitorRegistry(
@@ -158,8 +158,8 @@ export async function loadCompetitorRegistry(
     });
   }
   const domains = brandDomains.map((value) => hostFromUrl(value)).filter(Boolean);
-  // Preserve registry identity and exclude the tracked brand here. The rank population is filtered
-  // later by response-backed observations that match the tracked brand's date and engine.
+  // Preserve registry identity and exclude the tracked company here. The rank population is filtered
+  // later by response-backed observations that match the tracked company's date and engine.
   return [...unique.values()].filter((row) => {
     const domain = row.normalized_domain || hostFromUrl(row.website);
     return domain && !domains.includes(domain) && row.brand_name.trim().toLocaleLowerCase() !== brandName.trim().toLocaleLowerCase();
@@ -222,7 +222,7 @@ async function fetchOwnMetrics(client: SupabaseClient, projectId: string, range:
   return all;
 }
 
-/** Published-run observations and tracked-brand metrics for one period, limited to the given competitors. */
+/** Published-run observations and tracked-company metrics for one period, limited to the given competitors. */
 export async function loadPeriodScope(
   client: SupabaseClient,
   args: { projectId: string; competitorIds: string[]; range: DateRange; location: string; category: string; engines: string[] },

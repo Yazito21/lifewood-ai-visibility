@@ -29,7 +29,7 @@ const PILLARS: { key: PillarKey; title: string }[] = [
 ];
 const GEO_LABELS: { key: keyof Audit["scores"]; label: string; weight: number }[] = [
   { key: "citability", label: "AI citability", weight: 25 },
-  { key: "brand", label: "Brand authority", weight: 20 },
+  { key: "brand", label: "Company authority", weight: 20 },
   { key: "eeat", label: "Content E-E-A-T", weight: 20 },
   { key: "technical", label: "Technical GEO", weight: 15 },
   { key: "schema", label: "Schema & structured data", weight: 10 },
@@ -103,7 +103,7 @@ export function ExecutiveSummaryPage({ view }: { view: ReportView }) {
         {s.trend.length > 1 && <div className="report-sparkline-row"><span>Visibility over the period</span><Sparkline points={s.trend.map((t) => ({ date: t.date, value: t.score }))} /></div>}
       </div>
       <div>
-        <h3 className="report-h3">1.1 The brand&apos;s current position</h3>
+        <h3 className="report-h3">1.1 The company&apos;s current position</h3>
         <Bullets view={view} base="executiveSummary.position" />
       </div>
     </div>
@@ -259,7 +259,7 @@ export function SeoAuditPage({ view }: { view: ReportView }) {
 
 // ---------- 9. Current position ----------
 export function CurrentPositionPage({ view }: { view: ReportView }) {
-  return <ReportPage number={9} section="6.0" title="The Brand's Current Position" brand={view.brand}>
+  return <ReportPage number={9} section="6.0" title="The Company's Current Position" brand={view.brand}>
     <div className="report-pillars">{PILLARS.map((p) => <div key={p.key} className="report-pillar">
       <h3>{p.title}</h3>
       <Bullets view={view} base={`pillars.${p.key}.position`} />
@@ -316,9 +316,9 @@ export function MethodologyPage({ view }: { view: ReportView }) {
     <div className="report-method">
       <div>
         <h3 className="report-h3">AI visibility</h3>
-        <p>{s.promptCount} tracked prompts were asked on {s.engines.length ? s.engines.join(", ") : "the tracked AI engines"} between {fmtDate(s.period.start)} and {fmtDate(s.period.end)} ({trackingLocationLabel(s.location)}). Visibility score is the share of AI answers that mention the brand. Rank compares the brand with its registered competitors on the same prompts. Share of voice in the benchmark is each brand&apos;s visibility as a share of the compared brands&apos; total.</p>
+        <p>{s.promptCount} tracked prompts were asked on {s.engines.length ? s.engines.join(", ") : "the tracked AI engines"} between {fmtDate(s.period.start)} and {fmtDate(s.period.end)} ({trackingLocationLabel(s.location)}). Visibility score is the share of AI answers that mention the company. Rank compares the company with its registered competitors on the same prompts. Share of voice in the benchmark is each company&apos;s visibility as a share of the compared companies&apos; total.</p>
         <h3 className="report-h3">GEO Score</h3>
-        <p>Weighted average of six categories: AI citability 25%, brand authority 20%, content E-E-A-T 20%, technical GEO 15%, schema 10%, platform visibility 10%. Categories that could not be measured are left out and the remaining weights are scaled up.</p>
+        <p>Weighted average of six categories: AI citability 25%, company authority 20%, content E-E-A-T 20%, technical GEO 15%, schema 10%, platform visibility 10%. Categories that could not be measured are left out and the remaining weights are scaled up.</p>
       </div>
       <div>
         <h3 className="report-h3">SEO Health</h3>

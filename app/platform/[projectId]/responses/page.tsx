@@ -81,7 +81,7 @@ export default function ResponsesPage() {
   const containsTrackedBrand = useCallback((row: ResponseRow) => {
     const answer = responseText(row);
     if (!answer.trim()) return false;
-    // Each answer is checked against the brand name it was collected under.
+    // Each answer is checked against the company name it was collected under.
     const name = row.brand_name_snapshot || trackedBrandName;
     let test = mentionTests.get(name);
     if (!test) mentionTests.set(name, test = brandMentionTest([name, ...brandMatchTerms]));
@@ -274,7 +274,7 @@ export default function ResponsesPage() {
                       </span>
                       <span className="mt-1 block text-xs text-[var(--muted-foreground)]">
                         {group.responses.length} engine response{group.responses.length === 1 ? "" : "s"} across {byDate.size} date{byDate.size === 1 ? "" : "s"}
-                        {group.mentionStatus !== "unknown" ? " · " + group.mentionedEngineCount + "/" + group.availableEngineCount + " engines mentioned the tracked brand" : ""}
+                        {group.mentionStatus !== "unknown" ? " · " + group.mentionedEngineCount + "/" + group.availableEngineCount + " engines mentioned the company" : ""}
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-[var(--muted-foreground)]">{isOpen ? "Collapse prompt" : "Expand prompt"}</span>

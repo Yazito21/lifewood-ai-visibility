@@ -1,7 +1,7 @@
 export type ScopedRankResult = { rank: number | null; populationCount: number };
 
 /**
- * Competition ranking over a tracked brand and only eligible competitor scores.
+ * Competition ranking over a tracked company and only eligible competitor scores.
  * Missing/non-finite competitor scores are excluded; zero is a valid observed score.
  * Strictly-greater comparison means ties share the same rank (1, 1, 3).
  */

@@ -63,7 +63,7 @@ export function buildFindings(f: FindingInput): Findings {
   }
 
   const brand: string[] = [];
-  brand.push(f.brand.wikipedia.found ? "The brand has a Wikipedia article." : "No Wikipedia article was found for the brand.");
+  brand.push(f.brand.wikipedia.found ? "The company has a Wikipedia article." : "No Wikipedia article was found for the company.");
   const profiles = Object.entries(f.brand.social).filter(([, url]) => url).map(([name]) => name);
   brand.push(profiles.length ? `Social profiles linked from the site: ${list(profiles.map((p) => p === "x" ? "X" : p[0].toUpperCase() + p.slice(1)))}.` : "The site does not link to any social profiles.");
 

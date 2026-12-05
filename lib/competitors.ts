@@ -24,7 +24,7 @@ export function cleanWebsites(values: string[]) {
 type DirectoryRow = { id: string; canonical_name: string; aliases: string[] | null; primary_website: string | null; additional_websites: string[] | null };
 type AssignmentRow = { category: string; brand_id: string; aliases: string[] | null; websites: string[] | null };
 
-/** The names and websites a competitor is matched by: the brand's own plus those saved for the category. */
+/** The names and websites a competitor is matched by: the company's own plus those saved for the category. */
 export function mergeCompetitors(directory: DirectoryRow[], assignments: AssignmentRow[]): Competitor[] {
   const byId = new Map(directory.map((row) => [row.id, row]));
   return assignments.flatMap((assignment) => {
@@ -69,19 +69,19 @@ const entryKey = (row: { category: string; brand: string }) => row.category + "\
 /** Why a competitor cannot be saved, or null. The database applies the same rules. */
 export function competitorProblem(row: CompetitorInput, categories: string[], own: OwnBrand): string | null {
   const key = normaliseBrandKey(row.brand);
-  if (!key) return "needs a brand name.";
+  if (!key) return "needs a company name.";
   if (!row.category) return "needs a category.";
   if (!categories.includes(row.category)) return `category "${row.category}" is not one of this project's categories.`;
   if (!row.websites.length) return "needs a website.";
   if (row.websites.some((site) => !site.includes(".") || /\s/.test(site))) return "has a website that is not a web address.";
   const ownNames = [own.name, ...own.terms];
-  if (ownNames.some((term) => normaliseBrandKey(term) === key)) return `"${row.brand}" is your own brand, so it cannot be a competitor.`;
+  if (ownNames.some((term) => normaliseBrandKey(term) === key)) return `"${row.brand}" is the company, so it cannot be a competitor.`;
   for (const value of [row.brand, ...row.aliases]) {
     const match = ownNames.find((term) => namesAlmostIdentical(value, term));
-    if (match) return `"${value}" is almost the same as your own brand name "${match}", so a competitor cannot use it.`;
+    if (match) return `"${value}" is almost the same as the company's name "${match}", so a competitor cannot use it.`;
   }
   const ownDomains = new Set(cleanWebsites(own.domains));
-  if (row.websites.some((site) => ownDomains.has(site))) return "lists one of your brand domains as its website.";
+  if (row.websites.some((site) => ownDomains.has(site))) return "lists one of the company's domains as its website.";
   return null;
 }
 
@@ -100,7 +100,7 @@ const EXAMPLE_BRAND = "Example competitor";
 
 /**
  * Reads uploaded sheet rows. Nothing is accepted unless every filled row is valid. Rows without a
- * brand and tracked-brand rows (both found in older registry workbooks) are skipped.
+ * company name and tracked-company rows (both found in older registry workbooks) are skipped.
  */
 export function parseCompetitorRows(raw: Array<Record<string, unknown>>, categories: string[], own: OwnBrand, existing: CompetitorInput[]) {
   const categoryByKey = new Map(categories.map((category) => [category.trim().toLocaleLowerCase(), category]));
@@ -110,7 +110,7 @@ export function parseCompetitorRows(raw: Array<Record<string, unknown>>, categor
   let skippedOwn = 0;
   raw.forEach((source, index) => {
     const line = index + 2;
-    const brand = String(source.Brand ?? source["Brand Name"] ?? source.brand ?? "").trim();
+    const brand = String(source.Company ?? source["Company Name"] ?? source.Brand ?? source["Brand Name"] ?? source.brand ?? "").trim();
     if (!brand) return;
     const role = String(source.Role ?? "").trim().toLocaleLowerCase().replace(/[ -]/g, "_");
     if (role === "tracked_brand" || role === "tracked") { skippedOwn++; return; }
@@ -137,11 +137,11 @@ export function parseCompetitorRows(raw: Array<Record<string, unknown>>, categor
 
 export function readCompetitorSheet(buffer: ArrayBuffer): Array<Record<string, unknown>> {
   const workbook = XLSX.read(buffer, { type: "array" });
-  const sheet = workbook.Sheets.Competitors ?? workbook.Sheets.Brands ?? workbook.Sheets[workbook.SheetNames[0]];
+  const sheet = workbook.Sheets.Competitors ?? workbook.Sheets.Companies ?? workbook.Sheets.Brands ?? workbook.Sheets[workbook.SheetNames[0]];
   return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
 }
 
-const HEADERS = ["Category", "Brand", "Aliases", "Website", "Other Websites"];
+const HEADERS = ["Category", "Company", "Aliases", "Website", "Other Websites"];
 
 export function competitorWorkbook(categories: string[], rows: CompetitorInput[]) {
   const workbook = XLSX.utils.book_new();
@@ -151,9 +151,9 @@ export function competitorWorkbook(categories: string[], rows: CompetitorInput[]
   XLSX.utils.book_append_sheet(workbook, sheet, "Competitors");
   const instructions = XLSX.utils.aoa_to_sheet([
     ["How to fill in the Competitors sheet"],
-    ["List competitors only. Your own brand is set up in Settings."],
+    ["List competitors only. The company is set up in Settings."],
     [`One row per competitor per category, up to ${MAX_COMPETITORS_PER_CATEGORY} competitors in each category.`],
-    ["Every row needs a Category, a Brand and a Website. Separate several aliases or other websites with semicolons."],
+    ["Every row needs a Category, a Company and a Website. Separate several aliases or other websites with semicolons."],
     ["Uploading adds new competitors and adds new details to existing ones. It never removes anything; remove competitors on the Competitors page."],
     [],
     ["Valid categories (type them exactly as shown)"],

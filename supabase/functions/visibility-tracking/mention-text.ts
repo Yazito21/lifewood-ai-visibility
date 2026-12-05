@@ -1,7 +1,7 @@
 /**
- * Answer text as a reader sees it, for finding brand mentions: link addresses and
+ * Answer text as a reader sees it, for finding company mentions: link addresses and
  * bracketed domain citations such as "([example.com](https://example.com/page))" are
- * blanked, because a brand that only appears there was not named in the answer.
+ * blanked, because a company that only appears there was not named in the answer.
  *
  * Every blanked character becomes a space, so match positions stay valid.
  * public.mention_text in the database applies the same pattern; change both together

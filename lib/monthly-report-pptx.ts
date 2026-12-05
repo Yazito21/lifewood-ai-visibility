@@ -306,7 +306,7 @@ export async function generateMonthlyReportPptx(
         }
         bitmap.close();
       }
-    } catch (error) { console.warn("Brand logo could not be embedded in the report:", error); }
+    } catch (error) { console.warn("Company logo could not be embedded in the report:", error); }
   }
   const categories = snapshot.brand.categories;
   const categoryScores = categories.map((name) => snapshot.byCategory.find((row) => row.category === name)?.visibilityScore ?? null);
@@ -356,7 +356,7 @@ export async function generateMonthlyReportPptx(
 
   await editSlide(3, (xml) => {
     xml = setShapeText(xml, "Text 6", "Daily Visibility Score, " + dateLabel(snapshot.period.start) + " to " + dateLabel(snapshot.period.end));
-    const chartCaption = "Visibility Score: the percentage of benchmark questions that mentions " + snapshot.brand.name + " in its answer. A higher score means AI recommends the brand more often.";
+    const chartCaption = "Visibility Score: the percentage of benchmark questions that mentions " + snapshot.brand.name + " in its answer. A higher score means AI recommends the company more often.";
     xml = setShapeText(xml, "Chart Caption", chartCaption);
     xml = addDataNotes(xml, "Chart Caption", chartCaption, snapshot.dataNotes ?? []);
 
@@ -457,8 +457,8 @@ export async function generateMonthlyReportPptx(
     const topCategory = [...citationEntries].sort((a,b)=>b[1].citations-a[1].citations)[0] ?? null;
     const topCategoryShare = totalBrandCitations > 0 && topCategory ? topCategory[1].citations / totalBrandCitations * 100 : null;
     xml = setShapeText(xml, "Text 14", pct(topCategoryShare));
-    xml = setShapeText(xml, "Text 15", "of brand citations come from " + (topCategory?.[0] ?? "N/A") + " pages");
-    xml = setShapeText(xml, "Text 16", fmt(distinctPages) + " of the brand’s pages were cited at least once");
+    xml = setShapeText(xml, "Text 15", "of company citations come from " + (topCategory?.[0] ?? "N/A") + " pages");
+    xml = setShapeText(xml, "Text 16", fmt(distinctPages) + " of the company’s pages were cited at least once");
     xml = setShapeText(xml, "Text 18", "Share of citations pointing to " + brandWebsite);
     xml = setShapeText(xml, "Text 19", citationEntries.map(([name, item]) => name + " " + fmt(item.citations) + "/" + fmt(item.totalCitations ?? null)).join(" · "));
     return setTable(xml, [["Page", "Category", "Citations"], ...Array.from({ length: 5 }, (_, i) => {
@@ -623,7 +623,7 @@ export async function generateMonthlyReportPptx(
     await workbook.xlsx.load(await chart2WorkbookFile.async("arraybuffer"));
     const sheet = workbook.getWorksheet("Sheet1");
     if (sheet) {
-      sheet.getCell("B1").value = "Brand share";
+      sheet.getCell("B1").value = "Company share";
       for (let i = 0; i < Math.max(3, citationLabels.length); i++) {
         const row = i + 2;
         sheet.getCell("A" + row).value = citationLabels[i] ?? null;

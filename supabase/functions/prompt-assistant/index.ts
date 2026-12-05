@@ -109,7 +109,7 @@ async function analyze(ctx: Context) {
     {
       role: "user",
       content: [
-        `Brand: ${project.brand_name}`,
+        `Company: ${project.brand_name}`,
         `Description: ${project.brand_description || "Not provided"}`,
         `Website: ${project.brand_domains?.[0] || "Not provided"}`,
         `Tracked categories: ${(project.categories ?? []).join(", ") || "Not provided"}`,

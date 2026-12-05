@@ -96,9 +96,9 @@ export default function ReportsPage() {
 
   return <ProjectShell><div className="ops-page">
     <Link href={`/platform/${projectId}/reports`} className="platform-btn mb-4"><ArrowLeft size={16} /> Back to report types</Link>
-    <p className="page-eyebrow">Client deliverables</p>
+    <p className="page-eyebrow">Company deliverables</p>
     <h2 className="page-title mt-1">Technical Audit Report</h2>
-    <p className="page-description mt-2">Client-ready AI visibility, GEO and SEO audit reports. Each report combines this project&apos;s tracking data with a fresh audit of the brand&apos;s website and its top competitors. Reports are saved here, can be edited before sharing, and download as a PDF.</p>
+    <p className="page-description mt-2">Ready-to-share AI visibility, GEO and SEO audit reports. Each report combines this project&apos;s tracking data with a fresh audit of the company&apos;s website and its top competitors. Reports are saved here, can be edited before sharing, and download as a PDF.</p>
 
     {canGenerate && <section className="mt-8 platform-card p-6">
       <h3 className="text-lg font-semibold">Generate a report</h3>

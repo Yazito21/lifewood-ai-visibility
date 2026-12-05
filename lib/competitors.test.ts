@@ -13,6 +13,20 @@ test("a valid row is read with tidy websites and lists", () => {
   assert.deepEqual(rows, [{ category: "Skin", brand: "Rival", aliases: ["RivalCo", "Rival Co"], websites: ["rival.example", "rival.shop"] }]);
 });
 
+test("the Company column is read, and the older Brand column still works", () => {
+  const fresh = sheet([{ Category: "Skin", Company: "Rival", Website: "rival.example" }]);
+  const older = sheet([{ Category: "Skin", Brand: "Rival", Website: "rival.example" }, { Category: "Mind", "Brand Name": "Other", Website: "other.example" }]);
+  assert.deepEqual(fresh.problems, []);
+  assert.deepEqual(fresh.rows.map((row) => row.brand), ["Rival"]);
+  assert.deepEqual(older.rows.map((row) => row.brand), ["Rival", "Other"]);
+});
+
+test("the competitor template names its column Company", () => {
+  const book = competitorWorkbook(categories, []);
+  const header = XLSX.utils.sheet_to_json<string[]>(book.Sheets.Competitors, { header: 1 })[0];
+  assert.deepEqual(header, ["Category", "Company", "Aliases", "Website", "Other Websites"]);
+});
+
 test("an older registry workbook loses its tracked-brand rows and empty slots", () => {
   const result = sheet([
     { Category: "Skin", Brand: "Own Brand", Website: "own.example", Role: "tracked_brand" },

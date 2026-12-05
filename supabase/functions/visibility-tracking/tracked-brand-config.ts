@@ -17,7 +17,7 @@ export type TrackedBrandConfigurationResult =
   };
 
 /**
- * Validate the tracked-brand setup without mutating project configuration.
+ * Validate the tracked-company setup without mutating project configuration.
  * Tracking runs must not create registry rows or assignments as a side effect:
  * setup belongs in the project settings workflow, not candidate processing.
  */
@@ -27,7 +27,7 @@ export function validateTrackedBrandConfiguration(
   assignments: BrandAssignmentRow[],
   directoryRows: BrandRegistryRow[],
 ): TrackedBrandConfigurationResult {
-  const trackedKey = brandKey(String(brandName || "Brand"));
+  const trackedKey = brandKey(String(brandName || "Company"));
 
   const trackedRecord = directoryRows.find((row) =>
     row.is_tracked_brand === true || String(row.normalized_key ?? "") === trackedKey

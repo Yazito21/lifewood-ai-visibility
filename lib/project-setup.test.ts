@@ -39,7 +39,7 @@ test("competitors are optional, merged by name, and may not copy the tracked bra
   const again = addCompetitors(value, [{ category: "Skin", brand: "rival", aliases: ["RV"], websites: ["rival.com"] }]);
   assert.deepEqual([again.added, again.updated, again.competitors.length], [0, 1, 1]);
   value.competitors = addCompetitors(value, [{ category: "Mind", brand: "Acme Group", aliases: [], websites: ["x.com"] }]).competitors;
-  assert.match(stepProblems(value, 2)[0], /your own brand/);
+  assert.match(stepProblems(value, 2)[0], /the company/);
 });
 
 test("every category needs five prompts, with fifty at most and no repeats", () => {

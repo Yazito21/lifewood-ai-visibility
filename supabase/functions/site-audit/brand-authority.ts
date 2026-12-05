@@ -59,7 +59,7 @@ async function getJson(url: string, deps: Deps): Promise<unknown> {
   }
 }
 
-/** A Wikipedia article whose title is the brand (or "Brand (qualifier)"). */
+/** A Wikipedia article whose title is the company (or "Company (qualifier)"). */
 export async function lookupWikipedia(brand: string, deps: Deps = {}): Promise<BrandAuthority["wikipedia"]> {
   const data = await getJson(
     `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(brand)}&format=json&srlimit=3`,
@@ -74,7 +74,7 @@ export async function lookupWikipedia(brand: string, deps: Deps = {}): Promise<B
   return { found: true, title: hit.title, url: "https://en.wikipedia.org/wiki/" + hit.title.replace(/ /g, "_") };
 }
 
-/** A Wikidata entity whose label is exactly the brand. */
+/** A Wikidata entity whose label is exactly the company. */
 export async function lookupWikidata(brand: string, deps: Deps = {}): Promise<BrandAuthority["wikidata"]> {
   const data = await getJson(
     `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(brand)}&language=en&format=json&limit=3`,

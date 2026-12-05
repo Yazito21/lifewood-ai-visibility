@@ -42,7 +42,7 @@ export function CompetitorsStep({ draft, update, onPending }: EntryStepProps) {
       if (parsed.problems.length) { setError(summarise(parsed.problems)); return; }
       const result = addCompetitors(draft, parsed.rows);
       update((current) => ({ ...current, competitors: addCompetitors(current, parsed.rows).competitors }));
-      setNotice(`Upload complete: ${result.added} added, ${result.updated} updated.` + (parsed.skippedOwn ? " Rows for your own brand were skipped." : ""));
+      setNotice(`Upload complete: ${result.added} added, ${result.updated} updated.` + (parsed.skippedOwn ? " Rows for the company were skipped." : ""));
     } catch {
       setError("Unable to read this file. Use the Excel template.");
     }
@@ -60,7 +60,7 @@ export function CompetitorsStep({ draft, update, onPending }: EntryStepProps) {
 
   const field = (key: keyof typeof emptyForm) => (event: { target: { value: string } }) => setForm({ ...form, [key]: event.target.value });
 
-  return <StepCard title="Competitors" description="The brands yours is compared against in each category. Ranks only mean something once competitors are listed, but you can also skip this and add them later.">
+  return <StepCard title="Competitors" description="The companies yours is compared against in each category. Ranks only mean something once competitors are listed, but you can also skip this and add them later.">
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--soft)] p-4">
       <p className="text-sm">Adding many? Fill in the Excel template and upload it.</p>
       <div className="flex flex-wrap gap-2">

@@ -67,7 +67,7 @@ export default function LoginPage() {
                 <div className="mb-8 text-center">
                     <h1 className="flex justify-center"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="lc-logo-3d h-auto w-[min(420px,82vw)]" /></h1>
                     <p className="mt-4 text-[0.7rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Visibility Tracking Platform</p>
-                    <p className="mt-3 text-sm font-bold leading-6 text-white/90">See how AI answer engines mention, rank and cite your brand, and how you compare with competitors.</p>
+                    <p className="mt-3 text-sm font-bold leading-6 text-white/90">See how AI answer engines mention, rank and cite the company, and how you compare with competitors.</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="login-form-card lc-card-3d rounded-3xl border border-emerald-900/20 bg-white p-7 shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:p-8">

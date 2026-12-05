@@ -8,7 +8,7 @@ import { MIN_PROMPTS_PER_CATEGORY, PROMPT_LANGUAGES, type PromptInput } from "./
 // Competitors and prompts point at a category's id, so renaming a category keeps them.
 
 export const MAX_SETUP_CATEGORIES = 5;
-export const SETUP_STEPS = ["Brand", "Categories", "Competitors", "Prompts", "Final setup"] as const;
+export const SETUP_STEPS = ["Company", "Categories", "Competitors", "Prompts", "Final setup"] as const;
 
 export type SetupCategory = { id: string; name: string };
 export type SetupCompetitor = { categoryId: string; brand: string; aliases: string[]; websites: string[] };
@@ -112,7 +112,7 @@ export function removeCategory(draft: SetupDraft, categoryId: string): SetupDraf
 
 function brandProblems(draft: SetupDraft) {
   const problems: string[] = [];
-  if (!normaliseBrandKey(draft.brandName)) problems.push("Enter the brand name.");
+  if (!normaliseBrandKey(draft.brandName)) problems.push("Enter the company name.");
   const main = normaliseWebsite(draft.mainWebsite);
   if (!main) problems.push("Enter the main website.");
   else if (!isWebsite(main)) problems.push(`"${draft.mainWebsite.trim()}" is not a web address.`);

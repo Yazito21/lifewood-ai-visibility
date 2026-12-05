@@ -43,7 +43,7 @@ export function ScoreGauge({ label, score, max = 100 }: { label: string; score: 
 
 export type BarItem = { label: string; value: number | null; highlight?: boolean };
 
-/** Horizontal bars, value at the tip. The highlighted bar (the client's brand) is green, others muted. */
+/** Horizontal bars, value at the tip. The highlighted bar (the client's company) is green, others muted. */
 export function BarChart({ title, items, format = "number", max }: { title: string; items: BarItem[]; format?: Format; max?: number }) {
   if (!items.length || items.every((i) => i.value === null)) return <Empty title={title} />;
   const rowH = 26;

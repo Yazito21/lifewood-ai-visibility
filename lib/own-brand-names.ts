@@ -1,6 +1,6 @@
 import { normaliseBrandKey } from "./brand-registry.ts";
 
-// Decides whether a name is almost the same as one of the tracked brand's. Must agree with
+// Decides whether a name is almost the same as one of the tracked company's. Must agree with
 // public.names_almost_identical() in the database, which enforces the same rule.
 
 const lower = (value: string) => value.normalize("NFKC").trim().toLowerCase();

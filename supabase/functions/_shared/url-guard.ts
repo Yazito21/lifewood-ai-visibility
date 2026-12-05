@@ -2,7 +2,7 @@ const BLOCKED_SUFFIXES = [".local", ".internal", ".localhost", ".lan", ".home.ar
 
 /**
  * True for http(s) URLs on public hostnames. Rejects IP literals, single-label hosts
- * (such as "kong" or "localhost") and internal suffixes so the brand website fetch
+ * (such as "kong" or "localhost") and internal suffixes so the company website fetch
  * cannot reach the function's own network.
  */
 export function isPublicHttpUrl(value: string): boolean {

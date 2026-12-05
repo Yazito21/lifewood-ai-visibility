@@ -37,7 +37,7 @@ export function eeatMessages(brand: string, pages: { url: string; text: string }
         '"authoritativeness":{"score":number,"evidence":string},"trustworthiness":{"score":number,"evidence":string}}. ' +
         "Each evidence is one short quote or observation from the pages (under 25 words).",
     },
-    { role: "user", content: `Brand: ${brand}\n\n${body}` },
+    { role: "user", content: `Company: ${brand}\n\n${body}` },
   ];
 }
 
@@ -63,11 +63,11 @@ export function narrativeMessages(input: NarrativeInput): ChatMessage[] {
     {
       role: "system",
       content: [
-        "You write the text of a client-facing AI visibility and website audit report for the brand in the input. Lifewood produces the report.",
+        "You write the text of a client-facing AI visibility and website audit report for the company in the input. Lifewood produces the report.",
         "Write in plain, confident business English for the client's marketing leadership. Be specific and tie every point to the findings.",
         "Use only numbers that appear in the input. Never invent numbers, percentages, dates or rankings.",
         'Say "AI visibility", never "AEO". Never write "Prepared by" or name an author.',
-        "Do not describe services or offers; describe the brand's current position only.",
+        "Do not describe services or offers; describe the company's current position only.",
         "Reply with JSON only, shaped as:",
         '{"executiveSummary":{"position":[3 strings]},"kpiNotes":{"visibility":string,"rank":string,"citations":string,"shareOfVoice":string},' +
           '"competitorSummary":string,"pillars":{"website":{"position":[3 strings]},"knowledge":{"position":[3 strings]},' +
@@ -77,7 +77,7 @@ export function narrativeMessages(input: NarrativeInput): ChatMessage[] {
           "kpiNotes are one short sentence each.",
       ].join("\n"),
     },
-    { role: "user", content: `Brand: ${input.brand}\nFindings and measurements (JSON):\n${JSON.stringify(input.facts)}` },
+    { role: "user", content: `Company: ${input.brand}\nFindings and measurements (JSON):\n${JSON.stringify(input.facts)}` },
   ];
 }
 

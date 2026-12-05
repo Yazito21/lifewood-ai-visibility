@@ -23,7 +23,7 @@ export function periodFromChoice(choice: PeriodChoice, customStart = "", customE
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Each brand's visibility as a share of the summed visibility of all compared brands (1 dp). */
+/** Each company's visibility as a share of the summed visibility of all compared companies (1 dp). */
 export function benchmarkShareOfVoice(scores: number[]): (number | null)[] {
   const total = scores.reduce((sum, s) => sum + Math.max(0, s), 0);
   return scores.map((s) => (total > 0 ? round1((100 * Math.max(0, s)) / total) : null));
@@ -99,7 +99,7 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
   const latestByEngine = engines.map((engine) => [...perEngine].reverse().find((row) => row.llm_provider === engine && row.category === "Overall" && num(row.visibility_score) !== null));
   const shares = latestByEngine.map((row) => num(row?.share_of_voice_score)).filter((v): v is number => v !== null);
 
-  // Daily share of voice is the average tracked-brand share across available LLM providers.
+  // Daily share of voice is the average tracked-company share across available LLM providers.
   const sharesByDate = new Map<string, number[]>();
   for (const row of perEngine) {
     if (row.category !== "Overall") continue;

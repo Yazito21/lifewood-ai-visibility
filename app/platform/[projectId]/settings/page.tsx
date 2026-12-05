@@ -48,7 +48,7 @@ export default function SettingsPage(){
   const url=data.publicUrl+(data.publicUrl.includes("?")?"&":"?")+"v="+Date.now();
   const {error:updateError}=await supabase.from("projects").update({brand_logo_url:url}).eq("id",projectId);
   if(updateError){setError("The file uploaded, but the project logo could not be saved: "+updateError.message);setLogoUploading(false);return;}
-  setBrand(v=>({...v,brand_logo_url:url}));setMessage("Brand logo uploaded and saved.");setLogoUploading(false);
+  setBrand(v=>({...v,brand_logo_url:url}));setMessage("Company logo uploaded and saved.");setLogoUploading(false);
  }
  async function removeLogo(){
   if(!canEdit||!brand.brand_logo_url)return;
@@ -59,10 +59,10 @@ export default function SettingsPage(){
   if(storageError){setError("Unable to remove the previous logo file: "+storageError.message);setBusy(false);return;}
   const {error:updateError}=await supabase.from("projects").update({brand_logo_url:null}).eq("id",projectId);
   if(updateError){setError(updateError.message);setBusy(false);return;}
-  setBrand(v=>({...v,brand_logo_url:""}));setMessage("Brand logo removed.");setBusy(false);
+  setBrand(v=>({...v,brand_logo_url:""}));setMessage("Company logo removed.");setBusy(false);
  }
  async function functionErrorMessage(error:any){
-  if(error?.context instanceof Response){try{const body=await error.context.clone().json();if(body?.message)return body.message;if(body?.error){const messages:Record<string,string>={PROJECT_DELETE_NOT_AUTHORIZED:"You do not have permission to delete this project.",PROJECT_NOT_FOUND:"This project could not be found. It may already have been deleted.",PROJECT_NAME_CONFIRMATION_MISMATCH:"The brand name does not match. Check the spelling and try again.",BRAND_NAME_CONFIRMATION_REQUIRED:"Enter the tracked brand name to confirm deletion.",PROJECT_STORAGE_CLEANUP_FAILED:"Project files could not all be removed. The project database records were not deleted."};return messages[body.error]||body.error;}}catch{}}
+  if(error?.context instanceof Response){try{const body=await error.context.clone().json();if(body?.message)return body.message;if(body?.error){const messages:Record<string,string>={PROJECT_DELETE_NOT_AUTHORIZED:"You do not have permission to delete this project.",PROJECT_NOT_FOUND:"This project could not be found. It may already have been deleted.",PROJECT_NAME_CONFIRMATION_MISMATCH:"The company name does not match. Check the spelling and try again.",BRAND_NAME_CONFIRMATION_REQUIRED:"Enter the company name to confirm deletion.",PROJECT_STORAGE_CLEANUP_FAILED:"Project files could not all be removed. The project database records were not deleted."};return messages[body.error]||body.error;}}catch{}}
   return error?.message||"Failed to contact the Edge Function.";
  }
  async function saveModel(provider:string,model_id:string){setProviderBusy(v=>({...v,[provider]:"model"}));setMessage("");setError("");const {data,error}=await supabase.functions.invoke("llm-key-management",{body:{action:"set_model",project_id:projectId,provider,model_id}});if(error){setError(await functionErrorMessage(error));}else if(data?.model_id!==model_id){setError("The server did not confirm the selected model. Please try again.");}else{setLlms(prev=>({...prev,[provider]:{enabled:prev[provider]?.enabled??false,last4:prev[provider]?.last4??null,key_updated_at:prev[provider]?.key_updated_at??null,model_id}}));const label=providers.find(([id])=>id===provider)?.[1]||provider;const modelLabel=modelOptions[provider]?.find(o=>o.value===model_id)?.label||model_id;setMessage(label+" model saved as "+modelLabel+".");}setProviderBusy(v=>({...v,[provider]:""}))}
@@ -72,7 +72,7 @@ export default function SettingsPage(){
  async function saveAccount(){setAccountSaving(true);setAccountError("");setAccountMessage("");const {data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user){setAccountError(userError?.message||"Unable to load your account.");setAccountSaving(false);return;}const name=accountName.trim(),email=accountEmail.trim().toLowerCase();if(!name){setAccountError("Name is required.");setAccountSaving(false);return;}if(!email.includes("@")){setAccountError("Enter a valid email address.");setAccountSaving(false);return;}if(password&&password.length<8){setAccountError("Password must be at least 8 characters.");setAccountSaving(false);return;}if(password&&password!==confirmPassword){setAccountError("Passwords do not match.");setAccountSaving(false);return;}const emailChanged=email!==(user.email||"").toLowerCase();const authUpdate:{email?:string;password?:string;data:Record<string,string>}={data:{display_name:name,full_name:name}};if(emailChanged)authUpdate.email=email;if(password)authUpdate.password=password;const {error:authError}=await supabase.auth.updateUser(authUpdate);if(authError){setAccountError(authError.message);setAccountSaving(false);return;}const {error:profileError}=await supabase.from("profiles").upsert({id:user.id,display_name:name,full_name:name},{onConflict:"id"});if(profileError){setAccountError(profileError.message);setAccountSaving(false);return;}setPassword("");setConfirmPassword("");setAccountMessage(emailChanged?"Account details saved. Check your email to confirm the new email address.":"Account details saved.");setAccountSaving(false);}
  async function permanentlyDeleteProject(){
   setDeleteError("");
-  if(deleteConfirmation.trim()!==brand.brand_name.trim()){setDeleteError("The brand name does not match. Check the spelling and try again.");return;}
+  if(deleteConfirmation.trim()!==brand.brand_name.trim()){setDeleteError("The company name does not match. Check the spelling and try again.");return;}
   setDeleteBusy(true);
   const {data,error:invokeError}=await supabase.functions.invoke("delete-project",{body:{project_id:projectId,confirmed_brand_name:deleteConfirmation.trim()}});
   if(invokeError){setDeleteError(await functionErrorMessage(invokeError));setDeleteBusy(false);return;}
@@ -87,7 +87,7 @@ export default function SettingsPage(){
       <header className="page-heading">
         <p className="page-eyebrow">System</p>
         <h1 className="page-title mt-1">Settings</h1>
-        <p className="page-description mt-2">Set up and look after your project here. Project Settings holds the brand details, categories and tracking location, AI Answer Engine Connections holds the API keys and model selection for each engine, Platform Settings changes how the platform looks, and Account Settings is for your own login details. Change what you need, then press the save button in that section.</p>
+        <p className="page-description mt-2">Set up and look after your project here. Project Settings holds the company details, categories and tracking location, AI Answer Engine Connections holds the API keys and model selection for each engine, Platform Settings changes how the platform looks, and Account Settings is for your own login details. Change what you need, then press the save button in that section.</p>
       </header>
 
       <div className="mt-8 space-y-8 pb-8">
@@ -105,20 +105,20 @@ export default function SettingsPage(){
         <section>
           <div className="mb-4 flex items-end gap-3 border-b border-[var(--line)] pb-3">
             <div className="platform-icon"><Settings2 size={17}/></div>
-            <div><h2 className="text-xl font-semibold">Project Settings</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Client information and branding for this project.</p></div>
+            <div><h2 className="text-xl font-semibold">Project Settings</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Company information and branding for this project.</p></div>
           </div>
           <div className="platform-card overflow-hidden">
-            <div className="platform-card-header"><div className="flex items-start gap-3"><div className="platform-icon"><Settings2 size={17}/></div><div><h3 className="text-lg font-semibold">Project Details &amp; Branding</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Keep the client identity and visual branding together in one compact workspace.</p></div></div></div>
+            <div className="platform-card-header"><div className="flex items-start gap-3"><div className="platform-icon"><Settings2 size={17}/></div><div><h3 className="text-lg font-semibold">Project Details &amp; Branding</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Keep the company identity and visual branding together in one compact workspace.</p></div></div></div>
             <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-2">
               <div className="space-y-5">
-                <label className="block text-sm font-semibold">Client Company Name<input disabled={!canEdit} value={brand.brand_name} onChange={e=>setBrand({...brand,brand_name:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
-                <label className="block text-sm font-semibold">Client Company Summary <span className="font-normal text-[var(--muted-foreground)]">(optional)</span><span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Describe the client and the services relevant to this workspace.</span><textarea disabled={!canEdit} rows={4} value={brand.brand_description} onChange={e=>setBrand({...brand,brand_description:e.target.value})} className="mt-2 w-full resize-y platform-input disabled:bg-[var(--paper)]"/></label>
+                <label className="block text-sm font-semibold">Company Name<input disabled={!canEdit} value={brand.brand_name} onChange={e=>setBrand({...brand,brand_name:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
+                <label className="block text-sm font-semibold">Company Summary <span className="font-normal text-[var(--muted-foreground)]">(optional)</span><span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Describe the company and the services relevant to this workspace.</span><textarea disabled={!canEdit} rows={4} value={brand.brand_description} onChange={e=>setBrand({...brand,brand_description:e.target.value})} className="mt-2 w-full resize-y platform-input disabled:bg-[var(--paper)]"/></label>
                 {canEdit&&<button disabled={busy} onClick={()=>void saveProjectDetails()} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-50"><Check size={15}/>Save Project Details</button>}
               </div>
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 sm:p-5">
-                <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold">Client Company Logo</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Shown across this project.</p></div><ImageIcon size={18} className="shrink-0 text-[var(--green)]"/></div>
+                <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold">Company Logo</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Shown across this project.</p></div><ImageIcon size={18} className="shrink-0 text-[var(--green)]"/></div>
                 <div className="mt-4 flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-[var(--green)] bg-[var(--paper)] p-5 text-center">
-                  {brand.brand_logo_url?<img src={brand.brand_logo_url} alt="Client company logo preview" onError={()=>setLogoPreviewError("The saved logo preview could not be loaded.")} onLoad={()=>setLogoPreviewError("")} className="max-h-20 max-w-full object-contain"/>:<Upload size={24} className="text-[var(--muted-foreground)]"/>}
+                  {brand.brand_logo_url?<img src={brand.brand_logo_url} alt="Company logo preview" onError={()=>setLogoPreviewError("The saved logo preview could not be loaded.")} onLoad={()=>setLogoPreviewError("")} className="max-h-20 max-w-full object-contain"/>:<Upload size={24} className="text-[var(--muted-foreground)]"/>}
                   <p className="mt-2 text-sm font-medium">{brand.brand_logo_url?"Logo uploaded":"Upload Logo"}</p>
                   <p className="mt-1 text-[10px] text-[var(--muted-foreground)]">PNG, JPG, WEBP, GIF, SVG or AVIF · Max 5 MB</p>
                   {logoPreviewError&&<p className="mt-2 text-xs text-red-600">{logoPreviewError}</p>}
@@ -128,10 +128,10 @@ export default function SettingsPage(){
               </div>
             </div>
             <div className="border-t border-[var(--line)] p-5 sm:p-6">
-              <div className="mb-4"><h3 className="text-sm font-semibold">AI Visibility Configuration</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Manage your own brand's domains, mention terms and categories used to track visibility.</p></div>
+              <div className="mb-4"><h3 className="text-sm font-semibold">AI Visibility Configuration</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Manage the company's domains, mention terms and categories used to track visibility.</p></div>
               <div className="grid gap-5 lg:grid-cols-2">
-                <label className="block text-sm font-semibold">Brand domains <span className="font-normal text-[var(--muted-foreground)]">(one per line)</span><textarea disabled={!canEdit} rows={4} value={brand.brand_domains} onChange={e=>setBrand({...brand,brand_domains:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
-                <label className="block text-sm font-semibold">Brand mention terms <span className="font-normal text-[var(--muted-foreground)]">(one per line)</span><textarea disabled={!canEdit} rows={4} value={brand.brand_terms} onChange={e=>setBrand({...brand,brand_terms:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
+                <label className="block text-sm font-semibold">Company domains <span className="font-normal text-[var(--muted-foreground)]">(one per line)</span><textarea disabled={!canEdit} rows={4} value={brand.brand_domains} onChange={e=>setBrand({...brand,brand_domains:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
+                <label className="block text-sm font-semibold">Company mention terms <span className="font-normal text-[var(--muted-foreground)]">(one per line)</span><textarea disabled={!canEdit} rows={4} value={brand.brand_terms} onChange={e=>setBrand({...brand,brand_terms:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
               </div>
               <div className="mt-5"><div className="text-sm font-semibold">Tracking Categories</div><p className="mt-1 text-xs text-[var(--muted-foreground)]">Add or remove categories, then press Save Visibility Settings below.</p><div className="mt-2 flex flex-wrap gap-2">{categories.map(t=><span key={t} className="inline-flex items-center gap-1 rounded-full bg-[var(--soft)] px-3 py-1.5 text-xs font-semibold text-[var(--green)]">{t}{canEdit&&<button aria-label={"Remove "+t} onClick={()=>setCategories(v=>v.filter(x=>x!==t))}>×</button>}</span>)}</div>{canEdit&&<div className="mt-3 flex gap-2"><input value={newCategory} onChange={e=>setNewCategory(e.target.value)} placeholder="Add category" className="platform-input text-sm"/><button onClick={()=>{if(newCategory.trim()&&!categories.includes(newCategory.trim())){setCategories([...categories,newCategory.trim()]);setNewCategory("")}}} className="inline-flex items-center gap-2 platform-btn text-sm font-semibold"><Plus size={15}/>Add</button></div>}</div>
               {canEdit&&<button disabled={busy} onClick={()=>void saveBrand()} className="mt-5 inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-50"><Save size={16}/>Save Visibility Settings</button>}
@@ -143,7 +143,7 @@ export default function SettingsPage(){
         <section>
           <div className="mb-4 flex items-end gap-3 border-b border-[var(--line)] pb-3">
             <div className="platform-icon"><MapPin size={17}/></div>
-            <div><h2 className="text-xl font-semibold">Tracking Location</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Choose one country or Global for this brand's AI visibility tracking.</p></div>
+            <div><h2 className="text-xl font-semibold">Tracking Location</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Choose one country or Global for this company's AI visibility tracking.</p></div>
           </div>
           <div className="platform-card p-5 sm:p-6">
             <p className="mb-3 text-sm text-[var(--muted-foreground)]">Only one tracking location can be selected at a time. Countries are listed alphabetically.</p>
@@ -279,7 +279,7 @@ export default function SettingsPage(){
               <div className="min-w-0">
                 <h3 className="font-semibold text-red-700">Delete Project</h3>
                 <p className="mt-1 max-w-2xl text-sm text-[var(--muted-foreground)]">Permanently deletes tracking history, AI responses, citations, reports, competitors, prompts, API key configurations, project members and project files. This action cannot be undone.</p>
-                <p className="mt-2 text-sm font-semibold">Tracked brand: <span className="font-bold">{brand.brand_name||"…"}</span></p>
+                <p className="mt-2 text-sm font-semibold">Company: <span className="font-bold">{brand.brand_name||"…"}</span></p>
               </div>
               <button type="button" onClick={()=>{setDeleteConfirmation("");setDeleteError("");setDeleteDialogOpen(true);}} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700">
                 <Trash2 size={15}/>Delete Project
@@ -298,11 +298,11 @@ export default function SettingsPage(){
             </div>
             <p id="delete-project-description" className="mt-5 text-sm text-[var(--foreground)]">All project data will be permanently deleted, including visibility records, AI responses, citations, prompts, competitors, reports, API keys and stored project files. All project members will lose access.</p>
             <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-red-800">Tracked brand name</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-red-800">Company name</p>
               <p className="mt-1 break-words text-base font-bold text-red-900">{brand.brand_name}</p>
             </div>
-            <label className="mt-5 block text-sm font-semibold" htmlFor="delete-project-confirmation">To confirm, type the tracked brand name exactly as shown above.
-              <input id="delete-project-confirmation" autoComplete="off" spellCheck={false} value={deleteConfirmation} onChange={e=>{setDeleteConfirmation(e.target.value);setDeleteError("");}} disabled={deleteBusy} placeholder="Type the tracked brand name" className="mt-2 w-full platform-input"/>
+            <label className="mt-5 block text-sm font-semibold" htmlFor="delete-project-confirmation">To confirm, type the company name exactly as shown above.
+              <input id="delete-project-confirmation" autoComplete="off" spellCheck={false} value={deleteConfirmation} onChange={e=>{setDeleteConfirmation(e.target.value);setDeleteError("");}} disabled={deleteBusy} placeholder="Type the company name" className="mt-2 w-full platform-input"/>
             </label>
             {deleteError&&<p role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{deleteError}</p>}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

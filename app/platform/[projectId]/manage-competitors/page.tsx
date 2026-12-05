@@ -157,7 +157,7 @@ export default function ManageCompetitorsPage() {
       if (saveError) throw new Error(saveError.message + " Nothing was uploaded.");
       const result = data as { added: number; updated: number; unchanged: number };
       setNotice(`Upload complete: ${result.added} added, ${result.updated} updated, ${result.unchanged} already up to date.` +
-        (parsed.skippedOwn ? " Rows for your own brand were skipped." : "") + (result.added || result.updated ? RECALCULATE : ""));
+        (parsed.skippedOwn ? " Rows for the company were skipped." : "") + (result.added || result.updated ? RECALCULATE : ""));
       await reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -169,7 +169,7 @@ export default function ManageCompetitorsPage() {
 
   return <ProjectShell><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-      <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">These are the brands your own brand is compared against in each category. Search or filter to find a competitor, and tick the boxes to pick several at once. If you have edit access, you can add, edit, remove or bulk upload competitors, up to 99 in each category.</p></div>
+      <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">These are the companies the company is compared against in each category. Search or filter to find a competitor, and tick the boxes to pick several at once. If you have edit access, you can add, edit, remove or bulk upload competitors, up to 99 in each category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
         <button onClick={() => downloadCompetitorTemplate(categories)} disabled={!categories.length} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold disabled:opacity-40"><Download size={16}/> Template</button>
         <button onClick={() => downloadCompetitors(categories, listed)} disabled={!listed.length} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold disabled:opacity-40"><Save size={16}/> Export</button>
@@ -216,7 +216,7 @@ export default function ManageCompetitorsPage() {
         <table className="platform-table min-w-[1100px]">
           <thead><tr className="border-b border-[var(--line)] text-xs uppercase tracking-[.12em] text-[var(--muted-foreground)]">
             {canEdit && <th className="w-10 px-3 py-3"><input type="checkbox" checked={allFilteredSelected} onChange={toggleAllFiltered} aria-label="Select all filtered competitors" className="h-4 w-4 accent-[#0d5b3a]"/></th>}
-            <th className="px-3 py-3">#</th><th className="px-3 py-3">Brand</th><th className="px-3 py-3">Category</th><th className="px-3 py-3">Website</th><th className="px-3 py-3">Other Websites</th><th className="px-3 py-3">Aliases</th>
+            <th className="px-3 py-3">#</th><th className="px-3 py-3">Company</th><th className="px-3 py-3">Category</th><th className="px-3 py-3">Website</th><th className="px-3 py-3">Other Websites</th><th className="px-3 py-3">Aliases</th>
             {canEdit && <th className="px-3 py-3">Edit</th>}
             {canEdit && <th className="px-3 py-3">Remove</th>}
           </tr></thead>
@@ -248,7 +248,7 @@ export default function ManageCompetitorsPage() {
         <div className="flex items-center justify-between"><h3 id="competitor-dialog-title" className="text-2xl font-semibold">{editing ? "Edit competitor" : "Add competitor"}</h3><button onClick={closeDialog} aria-label="Close competitor dialog"><X/></button></div>
         {editing && <p className="mt-2 text-sm text-[var(--muted-foreground)]">Changes to the name, websites and aliases apply in every category this competitor belongs to.</p>}
         {error && <div role="alert" className="mt-4 rounded-xl border platform-notice-error px-4 py-3 text-sm">{error}</div>}
-        <label className="mt-5 block text-sm font-semibold">Brand name<input value={form.brand} onChange={(event) => setForm({ ...form, brand: event.target.value })} className="mt-2 w-full platform-input"/></label>
+        <label className="mt-5 block text-sm font-semibold">Company name<input value={form.brand} onChange={(event) => setForm({ ...form, brand: event.target.value })} className="mt-2 w-full platform-input"/></label>
         <label className="mt-4 block text-sm font-semibold">Category<select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="mt-2 w-full platform-input">{categories.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
         <label className="mt-4 block text-sm font-semibold">Website<input value={form.website} onChange={(event) => setForm({ ...form, website: event.target.value })} placeholder="e.g. example.com" className="mt-2 w-full platform-input"/></label>
         <label className="mt-4 block text-sm font-semibold">Other websites <span className="font-normal text-[var(--muted-foreground)]">(optional, one per line)</span><textarea rows={2} value={form.otherWebsites} onChange={(event) => setForm({ ...form, otherWebsites: event.target.value })} className="mt-2 w-full platform-input"/></label>

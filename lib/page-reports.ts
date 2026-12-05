@@ -143,14 +143,14 @@ export async function buildDashboardReport(input: DashboardReportInput) {
 
   // Top cited pages
   const cites = report.addSheet("Top Cited Pages", [8, 56, 40, 28, 20], { tab: "7A9C8B" });
-  cites.banner("Top Cited Brand Pages", subtitle(input));
-  cites.note("The five most frequently cited tracked-brand pages for each category in the selected period, as listed at the bottom of the Dashboard.");
+  cites.banner("Top Cited Company Pages", subtitle(input));
+  cites.note("The five most frequently cited company pages for each category in the selected period, as listed at the bottom of the Dashboard.");
   for (const category of categories.filter((t) => t !== "Overall")) {
     const list = (input.citationsByCategory[category] ?? []).slice(0, 5);
     cites.section(category);
     if (!list.length) { cites.note("No citations recorded for this category and period."); continue; }
     cites.table(
-      [{ header: "No.", type: "int", align: "center" }, { header: "Page", type: "link" }, { header: "Page Name", type: "text" }, { header: "Brand Name", type: "text" }, { header: "Citation Occurrences", type: "int" }],
+      [{ header: "No.", type: "int", align: "center" }, { header: "Page", type: "link" }, { header: "Page Name", type: "text" }, { header: "Company Name", type: "text" }, { header: "Citation Occurrences", type: "int" }],
       list.map((c, i) => [i + 1, { text: c.url, hyperlink: c.url }, c.page_name, c.brand_name, c.frequency]),
     );
   }
@@ -203,11 +203,11 @@ export async function buildAnalyticsReport(input: AnalyticsReportInput) {
   );
 
   const sections: Array<{ sheet: string; heading: string; description: string; a: [keyof AnalyticsRow, string, string, string, number | undefined]; b: [keyof AnalyticsRow, string, string, string, number | undefined]; kindA: "score" | "rank" }> = [
-    { sheet: "Mean Visibility", heading: "Mean Visibility", description: "How often the brand appears in AI answers, averaged over the selected categories and engines. The score shows how visible the brand is, and the rank shows how it compares with competitors.", kindA: "score",
+    { sheet: "Mean Visibility", heading: "Mean Visibility", description: "How often the company appears in AI answers, averaged over the selected categories and engines. The score shows how visible the company is, and the rank shows how it compares with competitors.", kindA: "score",
       a: ["visibility_score", "Mean Visibility Score", "Mean Visibility Score", "Visibility (%)", undefined], b: ["visibility_rank", "Mean Visibility Rank", "Mean Visibility Rank", "Rank (1 is best)", 1] },
-    { sheet: "Mean Share of Voice", heading: "Mean Share of Voice", description: "How much of the conversation the brand owns compared with every brand mentioned, averaged over the selected categories and engines.", kindA: "score",
+    { sheet: "Mean Share of Voice", heading: "Mean Share of Voice", description: "How much of the conversation the company owns compared with every company mentioned, averaged over the selected categories and engines.", kindA: "score",
       a: ["share_of_voice_score", "Mean Share of Voice", "Mean Share of Voice", "Share of voice (%)", undefined], b: ["share_of_voice_rank", "Mean Share of Voice Rank", "Mean Share of Voice Rank", "Rank (1 is best)", 1] },
-    { sheet: "Mean Average", heading: "Mean Average", description: "How early the brand appears inside AI answers, averaged over the selected categories and engines. Position 1 is the first brand mentioned, so lower is better.", kindA: "rank",
+    { sheet: "Mean Average", heading: "Mean Average", description: "How early the company appears inside AI answers, averaged over the selected categories and engines. Position 1 is the first company mentioned, so lower is better.", kindA: "rank",
       a: ["average_position", "Mean Average Position", "Mean Average Position", "Average position (1 is best)", 1], b: ["average_position_rank", "Mean Average Position Rank", "Mean Average Position Rank", "Rank (1 is best)", 1] },
   ];
   for (const s of sections) {
@@ -283,15 +283,15 @@ export async function buildCitationsReport(input: CitationsReportInput) {
   overview.table(
     [{ header: "Measure", type: "text" }, { header: "Value", type: "int" }],
     [
-      ["Your brand's pages cited", input.brandPages.length],
-      ["Your brand's citation occurrences", sum(input.brandPages)],
+      ["The company's pages cited", input.brandPages.length],
+      ["The company's citation occurrences", sum(input.brandPages)],
       ["All pages cited", input.allPages.length],
       ["All citation occurrences", sum(input.allPages)],
     ],
   );
 
   const pageColumns: ReportColumn[] = [
-    { header: "No.", type: "int", align: "center" }, { header: "Page", type: "link" }, { header: "Page Name", type: "text" }, { header: "Brand Name", type: "text" }, { header: "Citation Occurrences", type: "int" },
+    { header: "No.", type: "int", align: "center" }, { header: "Page", type: "link" }, { header: "Page Name", type: "text" }, { header: "Company Name", type: "text" }, { header: "Citation Occurrences", type: "int" },
   ];
   const pageSheet = (name: string, heading: string, rows: CitationPageRow[]) => {
     const sheet = report.addSheet(name, [8, 60, 42, 28, 20], { gridlines: true, tab: name === "All Cited Pages" ? "7A9C8B" : THEME.green });
@@ -301,7 +301,7 @@ export async function buildCitationsReport(input: CitationsReportInput) {
     if (!rows.length) sheet.note("No citations recorded for these filters.");
     report.freeze(sheet, t.headerRow);
   };
-  pageSheet("Your Brand's Pages", "Your Brand's Pages", input.brandPages);
+  pageSheet("The Company's Pages", "The Company's Pages", input.brandPages);
   pageSheet("All Cited Pages", "All Cited Pages", input.allPages);
 
   return { buffer: await report.toBuffer(), filename: "lifewood-citations-" + safeFileName(input.projectName) + "-" + input.start + "-to-" + input.end + ".xlsx" };
@@ -336,18 +336,18 @@ export async function buildLeaderboardReport(input: LeaderboardReportInput) {
     ["Compared with", input.previousRange ? formatDay(input.previousRange.start) + " to " + formatDay(input.previousRange.end) : "No earlier period for All Time"],
     ["Generated", generatedText(input.generatedAt)],
   ], 1);
-  overview.section("Summary", "Where the tracked brand stands in the leaderboard for the selected filters.");
+  overview.section("Summary", "Where the company stands in the leaderboard for the selected filters.");
   overview.table(
     [{ header: "Measure", type: "text" }, { header: "Value", type: "text", align: "right" }],
     [
-      ["Brands ranked", String(input.rows.length)],
-      ["Tracked brand rank", tracked ? String(tracked.rank) : "N/A"],
-      ["Tracked brand visibility score", tracked ? tracked.visibility_score.toFixed(1) + "%" : "N/A"],
-      ["Tracked brand citation occurrences", tracked ? tracked.citations.toLocaleString("en-US") : "N/A"],
+      ["Companies ranked", String(input.rows.length)],
+      ["Company rank", tracked ? String(tracked.rank) : "N/A"],
+      ["Company visibility score", tracked ? tracked.visibility_score.toFixed(1) + "%" : "N/A"],
+      ["Company citation occurrences", tracked ? tracked.citations.toLocaleString("en-US") : "N/A"],
     ],
   );
   if (input.coverageNote) overview.note(input.coverageNote);
-  overview.note("Ranks are ordered by visibility score, then citations, then name. A green ▲ means a brand moved up since the previous period and a red ▼ means it dropped.");
+  overview.note("Ranks are ordered by visibility score, then citations, then name. A green ▲ means a company moved up since the previous period and a red ▼ means it dropped.");
 
   const sheet = report.addSheet("Leaderboard", [10, 34, 38, 18, 22, 16, 16, 20, 22], { gridlines: true });
   sheet.banner("Direct Competitor Rankings", sub);
@@ -356,10 +356,10 @@ export async function buildLeaderboardReport(input: LeaderboardReportInput) {
   const links = input.rows.length <= MAX_LINKS;
   const t = sheet.table(
     [
-      { header: "Rank", type: "rank", align: "center" }, { header: "Brand Name", type: "text" }, { header: "Website", type: "link" }, { header: "Visibility Score", type: "pct" },
+      { header: "Rank", type: "rank", align: "center" }, { header: "Company Name", type: "text" }, { header: "Website", type: "link" }, { header: "Visibility Score", type: "pct" },
       { header: "Citation Occurrences", type: "int" }, { header: "Previous Rank", type: "rank" }, { header: "Rank Change", type: "int" }, { header: "Previous Visibility Score", type: "pct" }, { header: "Previous Citation Occurrences", type: "int" },
     ],
-    input.rows.map((r, i) => [r.rank, r.brand_name + (r.isTracked ? " (your brand)" : ""), r.website ? (links ? { text: r.website, hyperlink: r.website } : r.website) : null, r.visibility_score, r.citations,
+    input.rows.map((r, i) => [r.rank, r.brand_name + (r.isTracked ? " (the company)" : ""), r.website ? (links ? { text: r.website, hyperlink: r.website } : r.website) : null, r.visibility_score, r.citations,
       r.previousRank, changes[i] === null ? (hasPrev ? "New" : null) : changes[i], r.previousVisibility, r.previousCitations]),
     { autoFilter: true, emphasizeRow: (_row, i) => input.rows[i].isTracked },
   );

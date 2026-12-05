@@ -35,7 +35,7 @@ export function FinalStep({ draft, update, keys, setKeys }: Props) {
   }
 
   const summary: [string, string, boolean][] = [
-    ["Brand", own.name, true],
+    ["Company", own.name, true],
     ["Websites", own.domains.join(", "), true],
     ["Aliases", own.terms.join(", ") || "—", true],
     ["Categories", categoryNames(draft).join(", "), true],
@@ -45,7 +45,7 @@ export function FinalStep({ draft, update, keys, setKeys }: Props) {
   ];
 
   return <div className="space-y-6">
-    <StepCard title="Tracking location" description="Choose one country, or Global, for this brand's AI visibility tracking.">
+    <StepCard title="Tracking location" description="Choose one country, or Global, for this company's AI visibility tracking.">
       <p className="text-sm font-semibold">{`Selected: ${trackingLocationLabel(draft.location)}`}</p>
       <label className="flex items-center gap-2 platform-input"><Search size={16} className="text-[var(--muted-foreground)]" aria-hidden="true"/>
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search countries…" aria-label="Search countries" className="w-full bg-transparent text-sm outline-none"/>

@@ -1,9 +1,9 @@
 /**
- * Which brands an outside web page may be linked to.
+ * Which companies an outside web page may be linked to.
  *
- * A page on a brand's own website, or one that names the brand in its title or
+ * A page on a company's own website, or one that names the company in its title or
  * address, is linked to it. Otherwise only
- * brands named in the same list item or paragraph as the citation are. Appearing
+ * companies named in the same list item or paragraph as the citation are. Appearing
  * somewhere else in the same answer is not enough.
  */
 import { mentionText } from "./mention-text.ts";
@@ -50,7 +50,7 @@ export function associateSource<Brand>(
 }
 
 /**
- * Host of a configured brand website, given as a domain or a full address. A page
+ * Host of a configured company website, given as a domain or a full address. A page
  * inside a larger site (a path, such as a marketplace profile) does not own that host.
  */
 export function ownSiteHost(site: string) {

@@ -6,7 +6,7 @@ const manrope = Manrope({ subsets: ["latin"] });
 
 export const metadata = {
   title: "LifeCiteAI",
-  description: "LifeCiteAI: AI search visibility tracking and brand performance analytics.",
+  description: "LifeCiteAI: AI search visibility tracking and company performance analytics.",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
 };
 

@@ -71,7 +71,7 @@ export default function ProjectsPage(){
       <header className="flex flex-col gap-5 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="page-title">Home</h2>
-          <p className="page-description mt-2">Your portfolio of brand projects in one place. Review the latest AI visibility score and ranking for each brand, then open a project for detailed analytics, citations, competitor benchmarks and reporting.</p>
+          <p className="page-description mt-2">Your portfolio of company projects in one place. Review the latest AI visibility score and ranking for each company, then open a project for detailed analytics, citations, competitor benchmarks and reporting.</p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
           <button onClick={signOut} className="platform-btn sm:hidden"><LogOut size={16}/> Log out</button>
@@ -80,7 +80,7 @@ export default function ProjectsPage(){
 
       {error&&<div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>}
       {loading?<div className="mt-8 flex min-h-40 items-center justify-center rounded-3xl border border-[var(--line)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">Loading workspaces…</div>:
-      projects.length===0?<div className="mt-8 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-12 text-center"><FolderKanban className="mx-auto text-[var(--primary)]" size={38}/><h3 className="mt-4 text-xl font-semibold">No projects available</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{role==="superadmin"?"Create the first brand project to begin tracking AI visibility.":"No projects have been assigned to your account yet."}</p>{canCreate&&<button onClick={()=>router.push("/project-setup")} className="platform-btn platform-btn-primary mt-5"><Plus size={16}/> Create project</button>}</div>:
+      projects.length===0?<div className="mt-8 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-12 text-center"><FolderKanban className="mx-auto text-[var(--primary)]" size={38}/><h3 className="mt-4 text-xl font-semibold">No projects available</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{role==="superadmin"?"Create the first company project to begin tracking AI visibility.":"No projects have been assigned to your account yet."}</p>{canCreate&&<button onClick={()=>router.push("/project-setup")} className="platform-btn platform-btn-primary mt-5"><Plus size={16}/> Create project</button>}</div>:
       <>
         <section className="mt-8">
           <div className="flex items-end justify-between gap-4">
@@ -94,7 +94,7 @@ export default function ProjectsPage(){
                 <ArrowRight className="text-[#c3ccc6] transition group-hover:translate-x-1 group-hover:text-[var(--primary)]" size={19}/>
               </div>
               <h3 className="mt-6 text-lg font-semibold">{project.brand_name}</h3>
-              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted-foreground)]">{project.brand_description||"Brand workspace for AI visibility monitoring, citations, competitors and prompt tracking."}</p>
+              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted-foreground)]">{project.brand_description||"Company workspace for AI visibility monitoring, citations, competitors and prompt tracking."}</p>
               <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-4">
                 <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Last Tracked</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.date??"Not yet"}</dd></div>
                 <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Score</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.score!=null?latest[project.id].score!.toFixed(1)+"%":"N/A"}</dd></div>

@@ -45,7 +45,7 @@ export default function LeaderboardsPage() {
   const [previousCompetitorObservations, setPreviousCompetitorObservations] = useState<DirectObservation[]>([]);
   const [currentOwnMetrics, setCurrentOwnMetrics] = useState<OwnMetric[]>([]);
   const [previousOwnMetrics, setPreviousOwnMetrics] = useState<OwnMetric[]>([]);
-  const [projectName, setProjectName] = useState("Tracked brand");
+  const [projectName, setProjectName] = useState("Company");
   const [projectWebsite, setProjectWebsite] = useState<string | null>(null);
   const [trackingMarket, setTrackingMarket] = useState("MY");
   const [categories, setCategories] = useState<string[]>([]);
@@ -87,7 +87,7 @@ export default function LeaderboardsPage() {
         const current = await loadPeriodScope(supabase, { ...scopeArgs, range: { start, end } });
         const previous = previousRange ? await loadPeriodScope(supabase, { ...scopeArgs, range: previousRange }) : { observations: [], own: [] };
         if (cancelled) return;
-        setProjectName(project?.brand_name ?? "Tracked brand");
+        setProjectName(project?.brand_name ?? "Company");
         setTrackingMarket(location);
         setProjectWebsite(rootWebsite(project?.brand_domains?.[0] ?? null));
         setCategories((project?.categories ?? []).filter((value: string) => value && value !== "Overall"));
@@ -133,7 +133,7 @@ export default function LeaderboardsPage() {
     <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1">
     <p className="page-eyebrow">Competitive Landscape</p>
     <h2 className="page-title mt-1">Leaderboards</h2>
-    <p className="page-description mt-2">See how {projectName} stacks up against its direct competitors. Use the Period, Category and Engines filters to choose what to compare, and the leaderboard updates to match. You can search for a brand by name and expand the table to see every competitor. Only brands with valid results for your selection are ranked, and ties are broken by visibility, then citations, then name. The arrow beside each rank shows how it moved since the previous period, with green for an improvement and red for a drop.</p>
+    <p className="page-description mt-2">See how {projectName} stacks up against its direct competitors. Use the Period, Category and Engines filters to choose what to compare, and the leaderboard updates to match. You can search for a company by name and expand the table to see every competitor. Only companies with valid results for your selection are ranked, and ties are broken by visibility, then citations, then name. The arrow beside each rank shows how it moved since the previous period, with green for an improvement and red for a drop.</p>
     </div>
     <DownloadReportButton disabled={loading} build={async () => {
       const { buildLeaderboardReport } = await import("@/lib/page-reports");
@@ -154,22 +154,22 @@ export default function LeaderboardsPage() {
     {error && <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
     {!loading && currentActiveCompetitors.length < directCompetitors.length && <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Competitor coverage: {currentActiveCompetitors.length} of {directCompetitors.length} registered direct competitors have verified observations for the selected published date/category/engine/location scope. Missing or stale observations are excluded; no older-date fallback is used.</div>}
     <section className="mt-6 platform-card p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Direct competitor rankings</h3><p className="mt-1 text-sm text-[#66736c]">Your brand and its competitors, ordered from the strongest visibility score to the weakest for the filters you chose.</p></div><span className="text-sm text-[#66736c]">{searchResults.length.toLocaleString()} entries including tracked brand</span></div>
-      <label className="mt-4 flex w-full max-w-xl items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-3 py-2.5 focus-within:border-[var(--green)]"><Search size={16} className="shrink-0 text-[#66736c]" aria-hidden="true" /><input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setExpanded(false); }} placeholder="Search brand or website…" aria-label="Search brands" className="w-full bg-transparent text-sm text-[var(--ink)] outline-none placeholder:text-[#87918b]" /></label>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Direct competitor rankings</h3><p className="mt-1 text-sm text-[#66736c]">The company and its competitors, ordered from the strongest visibility score to the weakest for the filters you chose.</p></div><span className="text-sm text-[#66736c]">{searchResults.length.toLocaleString()} entries including tracked brand</span></div>
+      <label className="mt-4 flex w-full max-w-xl items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-3 py-2.5 focus-within:border-[var(--green)]"><Search size={16} className="shrink-0 text-[#66736c]" aria-hidden="true" /><input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setExpanded(false); }} placeholder="Search company or website…" aria-label="Search companies" className="w-full bg-transparent text-sm text-[var(--ink)] outline-none placeholder:text-[#87918b]" /></label>
       <div className="mt-4 overflow-x-auto"><table className="platform-table min-w-[980px]"><thead><tr className="border-b border-[var(--line)] text-xs uppercase tracking-[0.12em] text-[#66736c]">
-        <th className="px-3 py-3 text-left">Rank<MetricInfo metric="visibility_rank" /></th><th className="px-3 py-3 text-left">Brand Name</th><th className="px-3 py-3 text-left">Website</th><th className="px-3 py-3 text-left">Visibility Score<MetricInfo metric="visibility_score" /></th><th className="px-3 py-3 text-left">Citation Occurrences<MetricInfo metric="citation_occurrences" /></th>
+        <th className="px-3 py-3 text-left">Rank<MetricInfo metric="visibility_rank" /></th><th className="px-3 py-3 text-left">Company Name</th><th className="px-3 py-3 text-left">Website</th><th className="px-3 py-3 text-left">Visibility Score<MetricInfo metric="visibility_score" /></th><th className="px-3 py-3 text-left">Citation Occurrences<MetricInfo metric="citation_occurrences" /></th>
       </tr></thead><tbody>
         {loading ? <tr><td colSpan={5} className="px-3 py-10 text-center">Loading leaderboard…</td></tr> : visibleRows.map((row) => <tr key={row.key} className={`border-b border-[#eef0ee] ${row.key === "__tracked_brand__" ? "bg-[var(--accent)]/50" : ""}`}>
           <td className="whitespace-nowrap px-3 py-3"><span className="inline-flex items-center gap-1 font-semibold">{row.key === "__tracked_brand__" && currentActiveCompetitors.length > 0 && <Trophy size={14} className="text-[var(--green)]" />}{row.key === "__tracked_brand__" && currentActiveCompetitors.length === 0 ? "N/A" : row.rank}</span>{row.key === "__tracked_brand__" && currentActiveCompetitors.length === 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">No verified competitors</span> : row.previousRank === null && previousRows.length > 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">New</span> : <MetricChange value={row.previousRank === null ? null : row.previousRank - row.rank} />}</td>
-          <td className="px-3 py-3 font-semibold">{brandDisplayName(row.brand_name, row.website)}{row.key === "__tracked_brand__" && <span className="ml-2 rounded-full bg-[var(--primary)]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">Your brand</span>}</td>
+          <td className="px-3 py-3 font-semibold">{brandDisplayName(row.brand_name, row.website)}{row.key === "__tracked_brand__" && <span className="ml-2 rounded-full bg-[var(--primary)]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">The company</span>}</td>
           <td className="max-w-[260px] px-3 py-3">{row.website ? <a href={row.website} target="_blank" rel="noreferrer" title={row.website} className="break-all text-[var(--green)] hover:underline">{row.website}</a> : "N/A"}</td>
           <td className="whitespace-nowrap px-3 py-3"><span className="font-semibold">{row.visibility_score.toFixed(1)}%</span><MetricChange value={row.previousVisibility === null ? null : row.visibility_score - row.previousVisibility} suffix=" pp" /></td>
           <td className="whitespace-nowrap px-3 py-3"><span className="font-semibold">{row.citations.toLocaleString()}</span><MetricChange value={row.previousCitations === null ? null : row.citations - row.previousCitations} /></td>
         </tr>)}
-        {!loading && !searchResults.length && <tr><td colSpan={5} className="px-3 py-10 text-center text-sm text-[#66736c]">{searchTerm ? "No brands match your search." : "No tracked brand or direct competitors were found for the selected period and filters."}</td></tr>}
+        {!loading && !searchResults.length && <tr><td colSpan={5} className="px-3 py-10 text-center text-sm text-[#66736c]">{searchTerm ? "No companies match your search." : "No company or direct competitors were found for the selected period and filters."}</td></tr>}
       </tbody></table></div>
       {!loading && searchResults.length > 10 && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4"><p className="text-sm text-[#66736c]">Showing {visibleRows.length.toLocaleString()} of {searchResults.length.toLocaleString()} entries</p><button type="button" onClick={() => setExpanded((value) => !value)} className="ops-filter-btn">{expanded ? "Show first 10" : `Show all ${searchResults.length.toLocaleString()} entries`}</button></div>}
-      <p className="mt-4 text-xs text-[#87918b]">Only the tracked brand and the project's classified direct competitors are included. Rank is ordered by visibility score, with citation count as the tie-breaker. Changes compare against the preceding period of the same length.</p>
+      <p className="mt-4 text-xs text-[#87918b]">Only the company and the project's classified direct competitors are included. Rank is ordered by visibility score, with citation count as the tie-breaker. Changes compare against the preceding period of the same length.</p>
     </section>
   </div></ProjectShell>;
 }
